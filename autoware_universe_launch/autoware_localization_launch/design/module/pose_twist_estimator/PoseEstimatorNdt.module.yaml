@@ -16,6 +16,7 @@ subscribers:
 publishers:
   - name: pose
   - name: pose_with_covariance
+  - name: initial_to_result_relative_pose
 
 servers:
   - name: trigger_node
@@ -36,6 +37,8 @@ connections:
     - publisher.pose
   - - ndt_scan_matcher.publisher.pose_with_covariance
     - publisher.pose_with_covariance
+  - - ndt_scan_matcher.publisher.initial_to_result_relative_pose
+    - publisher.initial_to_result_relative_pose
   - - ndt_scan_matcher.server.trigger_node
     - server.trigger_node
   - - ndt_scan_matcher.server.ndt_align
