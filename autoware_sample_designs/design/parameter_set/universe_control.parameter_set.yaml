@@ -19,10 +19,9 @@ parameters:
     param_files:
       - param_path: $(find-pkg-share autoware_control_config)/config/shift_decider/shift_decider.param.yaml
       - param_path: $(find-pkg-share autoware_control_config)/config/common/nearest_search.param.yaml
-  - node: /control/vehicle_cmd_gate
+  - node: /control/control_command_gate
     param_files:
-      - param_path: $(find-pkg-share autoware_control_config)/config/vehicle_cmd_gate/vehicle_cmd_gate.param.yaml
-      - param_path: $(find-pkg-share autoware_control_config)/config/common/nearest_search.param.yaml
+      - config: $(find-pkg-share autoware_control_config)/config/control_command_gate/control_command_gate.param.yaml
   - node: /control/operation_mode_transition_manager
     param_files:
       - param_path: $(find-pkg-share autoware_control_config)/config/operation_mode_transition_manager/operation_mode_transition_manager.param.yaml
