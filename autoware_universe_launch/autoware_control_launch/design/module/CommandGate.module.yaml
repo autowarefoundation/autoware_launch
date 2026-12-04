@@ -6,10 +6,10 @@ name: CommandGate.module
 instances:
   - name: shift_decider
     entity: ShiftDecider.node
-  - name: vehicle_cmd_gate
-    entity: VehicleCmdGate.node
+  - name: control_command_gate
+    entity: ControlCommandGate.node
   - name: autoware_operation_mode_transition_manager
-    entity: OperationModeTransitionManager.node
+    entity: AutonomousModeTransitionFlag.node
   - name: stop_mode_operator
     entity: StopModeOperator.node
 
@@ -22,52 +22,33 @@ subscribers:
   - name: steering_status
   - name: velocity_status
   - name: gear_status
-  - name: operation_mode_state
   - name: control_mode_report
   - name: autoware_state
-  - name: mrm_state
   - name: route_state
   - name: planning_turn_indicators_cmd
   - name: hazard_lights_cmd
-
-  - name: external/control_cmd
-  - name: external/turn_indicators_cmd
-  - name: external/hazard_lights_cmd
-  - name: external/gear_cmd
-  - name: external/heartbeat
-
   - name: emergency_control_cmd
-  - name: emergency_turn_indicators_cmd
-  - name: emergency_hazard_lights_cmd
-  - name: emergency_gear_cmd
-
-  - name: current_selector_mode
+  - name: driving_mode/info
 
 publishers:
   - name: command/control_cmd
   - name: command/gear_cmd
   - name: command/turn_indicators_cmd
   - name: command/hazard_lights_cmd
-  - name: command/emergency_cmd
-  - name: api/engage
+  - name: command_source/status
+  - name: command_filter/status
+  - name: driving_mode/stable
   - name: external_emergency
-  - name: operation_mode/state
-  - name: current_gate_mode
   - name: is_paused
   - name: is_start_requested
   - name: is_stopped
 
 servers:
-  - name: engage_service
+  - name: command_source/change
+  - name: command_filter/change
   - name: external_emergency_service
-  - name: operation_mode/change_operation_mode
-  - name: operation_mode/change_autoware_control
   - name: set_pause
   - name: set_stop
-
-clients:
-  - name: select_external_command
-  - name: control_mode_request
 
 connections:
   # ShiftDecider
@@ -78,73 +59,48 @@ connections:
   - - subscriber.autoware_state
     - shift_decider.subscriber.autoware/state
 
-  # VehicleCmdGate
+  # ControlCommandGate: main source
   - - subscriber.control_cmd
-    - vehicle_cmd_gate.subscriber.auto_control_cmd
+    - control_command_gate.subscriber.inputs/main/control
   - - shift_decider.publisher.gear_cmd
-    - vehicle_cmd_gate.subscriber.auto_gear_cmd
+    - control_command_gate.subscriber.inputs/main/gear
   - - subscriber.planning_turn_indicators_cmd
-    - vehicle_cmd_gate.subscriber.auto_turn_indicators_cmd
+    - control_command_gate.subscriber.inputs/main/turn_indicators
   - - subscriber.hazard_lights_cmd
-    - vehicle_cmd_gate.subscriber.auto_hazard_lights_cmd
-  - - subscriber.external/control_cmd
-    - vehicle_cmd_gate.subscriber.external_control_cmd
-  - - subscriber.external/turn_indicators_cmd
-    - vehicle_cmd_gate.subscriber.external_turn_indicators_cmd
-  - - subscriber.external/hazard_lights_cmd
-    - vehicle_cmd_gate.subscriber.external_hazard_lights_cmd
-  - - subscriber.external/gear_cmd
-    - vehicle_cmd_gate.subscriber.external_gear_cmd
-  - - subscriber.external/heartbeat
-    - vehicle_cmd_gate.subscriber.external_emergency_stop_heartbeat
-  - - subscriber.steering_status
-    - vehicle_cmd_gate.subscriber.steering
-  - - subscriber.acceleration
-    - vehicle_cmd_gate.subscriber.acceleration
-  - - subscriber.operation_mode_state
-    - vehicle_cmd_gate.subscriber.operation_mode
-  - - subscriber.mrm_state
-    - vehicle_cmd_gate.subscriber.mrm_state
-  - - subscriber.odometry
-    - vehicle_cmd_gate.subscriber.kinematics
+    - control_command_gate.subscriber.inputs/main/hazard_lights
+  # ControlCommandGate: stop source
+  - - stop_mode_operator.publisher.control
+    - control_command_gate.subscriber.inputs/stop/control
+  - - stop_mode_operator.publisher.gear
+    - control_command_gate.subscriber.inputs/stop/gear
+  - - stop_mode_operator.publisher.turn_indicators
+    - control_command_gate.subscriber.inputs/stop/turn_indicators
+  - - stop_mode_operator.publisher.hazard_lights
+    - control_command_gate.subscriber.inputs/stop/hazard_lights
+  # ControlCommandGate: emergency stop source
   - - subscriber.emergency_control_cmd
-    - vehicle_cmd_gate.subscriber.emergency_control_cmd
-  - - subscriber.emergency_turn_indicators_cmd
-    - vehicle_cmd_gate.subscriber.emergency_turn_indicators_cmd
-  - - subscriber.emergency_hazard_lights_cmd
-    - vehicle_cmd_gate.subscriber.emergency_hazard_lights_cmd
-  - - subscriber.emergency_gear_cmd
-    - vehicle_cmd_gate.subscriber.emergency_gear_cmd
+    - control_command_gate.subscriber.inputs/emergency_stop/control
+  # ControlCommandGate: vehicle status
+  - - subscriber.odometry
+    - control_command_gate.subscriber.kinematics
+  - - subscriber.acceleration
+    - control_command_gate.subscriber.acceleration
+  - - subscriber.steering_status
+    - control_command_gate.subscriber.steering
+  - - subscriber.control_mode_report
+    - control_command_gate.subscriber.control_mode
 
-  # OperationModeTransitionManager
+  # AutonomousModeTransitionFlag
+  - - subscriber.odometry
+    - autoware_operation_mode_transition_manager.subscriber.kinematics
   - - subscriber.trajectory
     - autoware_operation_mode_transition_manager.subscriber.trajectory
   - - subscriber.control_cmd
     - autoware_operation_mode_transition_manager.subscriber.trajectory_follower_control_cmd
-  - - vehicle_cmd_gate.publisher.control_cmd
+  - - control_command_gate.publisher.control
     - autoware_operation_mode_transition_manager.subscriber.control_cmd
-  - - vehicle_cmd_gate.publisher.operation_mode
-    - autoware_operation_mode_transition_manager.subscriber.gate_operation_mode
-  - - subscriber.odometry
-    - autoware_operation_mode_transition_manager.subscriber.kinematics
-  - - subscriber.control_mode_report
-    - autoware_operation_mode_transition_manager.subscriber.control_mode_report
-  - - vehicle_cmd_gate.publisher.engage
-    - autoware_operation_mode_transition_manager.subscriber.engage
-  - - vehicle_cmd_gate.publisher.gate_mode
-    - autoware_operation_mode_transition_manager.subscriber.current_gate_mode
-  # legacy engage/gate-mode commands looped back into the gate
-  - - autoware_operation_mode_transition_manager.publisher.engage
-    - vehicle_cmd_gate.subscriber.engage
-  - - autoware_operation_mode_transition_manager.publisher.gate_mode_cmd
-    - vehicle_cmd_gate.subscriber.gate_mode
-  - - subscriber.current_selector_mode
-    - autoware_operation_mode_transition_manager.subscriber.current_selector_mode
-  - - client.select_external_command
-    - autoware_operation_mode_transition_manager.client.select_external_command
-
-  - - autoware_operation_mode_transition_manager.client.control_mode_request
-    - client.control_mode_request
+  - - subscriber.driving_mode/info
+    - autoware_operation_mode_transition_manager.subscriber.driving_mode_info
 
   # StopModeOperator
   - - subscriber.route_state
@@ -155,41 +111,39 @@ connections:
     - stop_mode_operator.subscriber.velocity
 
   # API ports
-  - - vehicle_cmd_gate.publisher.engage
-    - publisher.api/engage
-  - - vehicle_cmd_gate.server.engage_service
-    - server.engage_service
-  - - vehicle_cmd_gate.server.external_emergency_service
+  - - control_command_gate.server.set_external_emergency
     - server.external_emergency_service
-  - - vehicle_cmd_gate.server.set_pause
+  - - control_command_gate.server.set_pause
     - server.set_pause
-  - - vehicle_cmd_gate.server.set_stop
+  - - control_command_gate.server.set_stop
     - server.set_stop
-  - - vehicle_cmd_gate.publisher.is_paused
+  - - control_command_gate.publisher.external_emergency
+    - publisher.external_emergency
+  - - control_command_gate.publisher.is_paused
     - publisher.is_paused
-  - - vehicle_cmd_gate.publisher.is_start_requested
+  - - control_command_gate.publisher.is_start_requested
     - publisher.is_start_requested
-  - - vehicle_cmd_gate.publisher.is_stopped
+  - - control_command_gate.publisher.is_stopped
     - publisher.is_stopped
 
+  # driving mode manager interface
+  - - control_command_gate.publisher.source_status
+    - publisher.command_source/status
+  - - control_command_gate.publisher.filter_status
+    - publisher.command_filter/status
+  - - control_command_gate.server.source_change
+    - server.command_source/change
+  - - control_command_gate.server.filter_change
+    - server.command_filter/change
+  - - autoware_operation_mode_transition_manager.publisher.driving_mode_stable
+    - publisher.driving_mode/stable
+
   # Publishers
-  - - vehicle_cmd_gate.publisher.control_cmd
+  - - control_command_gate.publisher.control
     - publisher.command/control_cmd
-  - - vehicle_cmd_gate.publisher.gear_cmd
+  - - control_command_gate.publisher.gear
     - publisher.command/gear_cmd
-  - - vehicle_cmd_gate.publisher.turn_indicators_cmd
+  - - control_command_gate.publisher.turn_indicators
     - publisher.command/turn_indicators_cmd
-  - - vehicle_cmd_gate.publisher.hazard_lights_cmd
+  - - control_command_gate.publisher.hazard_lights
     - publisher.command/hazard_lights_cmd
-  - - vehicle_cmd_gate.publisher.emergency_cmd
-    - publisher.command/emergency_cmd
-  - - vehicle_cmd_gate.publisher.gate_mode
-    - publisher.current_gate_mode
-  - - vehicle_cmd_gate.publisher.external_emergency
-    - publisher.external_emergency
-  - - autoware_operation_mode_transition_manager.publisher.operation_mode
-    - publisher.operation_mode/state
-  - - autoware_operation_mode_transition_manager.server.change_operation_mode
-    - server.operation_mode/change_operation_mode
-  - - autoware_operation_mode_transition_manager.server.change_autoware_control
-    - server.operation_mode/change_autoware_control
