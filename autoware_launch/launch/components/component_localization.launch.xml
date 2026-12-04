@@ -111,6 +111,8 @@
     </group>
 
     <!-- LiDAR Marker Localizer (as pose estimator) -->
+    <!-- namespaces of the lidar_marker_localizer instances, passed to pose_estimator_arbiter. It must match the group_namespace of the instances below -->
+    <let name="lidar_marker_instance_names" value="[/localization/pose_estimator/lidar_marker_localizer]"/>
     <group if="$(var use_lidar_marker_pose)">
       <push-ros-namespace namespace="pose_estimator"/>
       <group>
@@ -150,6 +152,7 @@
       <include file="$(find-pkg-share autoware_pose_estimator_arbiter)/launch/pose_estimator_arbiter.launch.xml">
         <arg name="pose_sources" value="$(var pose_sources)"/>
         <arg name="input_pointcloud" value="$(var input_pointcloud)"/>
+        <arg name="lidar_marker_instance_names" value="$(var lidar_marker_instance_names)"/>
       </include>
     </group>
 
