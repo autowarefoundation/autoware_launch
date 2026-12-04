@@ -9,7 +9,7 @@
 # 'reason' can be any single-line text without braces.
 # To keep local changes, annotate fields with '# {OVERRIDE}' or '# {OVERRIDE: reason}'.
 #
-# Source: https://github.com/autowarefoundation/autoware_universe/blob/8a5a1361443c913e617e375f8e388231a6b5f75f/localization/autoware_landmark_based_localizer/autoware_lidar_marker_localizer/config/lidar_marker_localizer.param.yaml
+# Source: https://github.com/autowarefoundation/autoware_universe/blob/2dc8d11d9dc7161e73a79a28b00b68bccb13baac/localization/autoware_landmark_based_localizer/autoware_lidar_marker_localizer/config/lidar_marker_localizer.param.yaml
 
 /**:
   ros__parameters:
@@ -30,6 +30,7 @@
     positive_match_num_threshold: 3
     negative_match_num_threshold: 3
     vote_threshold_for_detect_marker: 20
+    max_average_intensity_threshold: 0.0 # not match the pattern where the average intensity is not less than this, to reject surfaces facing the LiDAR. 0.0 disables it
     marker_to_vehicle_offset_y: 2.3 # {OVERRIDE}
     marker_height_from_ground: 1.075
     ring_id_min: 0
