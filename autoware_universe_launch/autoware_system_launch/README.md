@@ -54,7 +54,6 @@ For details regarding each parameter file, please refer to the documentation for
 | duplicated_node_checker/duplicated_node_checker.param.yaml             | autoware_duplicated_node_checker       |
 | mrm_comfortable_stop_operator/mrm_comfortable_stop_operator.param.yaml | autoware_mrm_comfortable_stop_operator |
 | mrm_emergency_stop_operator/mrm_emergency_stop_operator.param.yaml     | autoware_mrm_emergency_stop_operator   |
-| mrm_handler/mrm_handler.param.yaml                                     | autoware_mrm_handler                   |
 | pipeline_latency_monitor/pipeline_latency_monitor.param.yaml           | autoware_pipeline_latency_monitor      |
 | processing_time_checker/processing_time_checker.param.yaml             | autoware_processing_time_checker       |
 | system_monitor/cpu_monitor.param.yaml                                  | autoware_system_monitor                |

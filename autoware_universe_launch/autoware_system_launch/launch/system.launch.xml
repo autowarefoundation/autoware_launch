@@ -55,7 +55,6 @@
   <let name="system_monitor_ntp_monitor_param_path" value="$(var config_directory)/system_monitor/ntp_monitor.param.yaml"/>
   <let name="system_monitor_process_monitor_param_path" value="$(var config_directory)/system_monitor/process_monitor.param.yaml"/>
   <let name="system_monitor_voltage_monitor_param_path" value="$(var config_directory)/system_monitor/voltage_monitor.param.yaml"/>
-  <let name="mrm_handler_param_path" value="$(var config_directory)/mrm_handler/mrm_handler.param.yaml"/>
   <let name="diagnostic_graph_aggregator_param_path" value="$(find-pkg-share autoware_diagnostic_graph_aggregator)/config/default.param.yaml"/>
   <let name="diagnostic_graph_aggregator_graph_path" value="$(var config_directory)/diagnostics/autoware-main.yaml" if="$(equals $(var planning_setting) rule_based)"/>
   <let name="diagnostic_graph_aggregator_graph_path" value="$(var config_directory)/diagnostics/autoware-main-e2e.yaml" if="$(equals $(var planning_setting) diffusion_planner)"/>
