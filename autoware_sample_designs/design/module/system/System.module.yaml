@@ -1,7 +1,7 @@
 autoware_system_design_format: 0.3.1
 
 # module information
-# System monitoring and fail-safe: diagnostic graph, component state, driving mode management, MRM operators and host monitors.
+# System monitoring and fail-safe: diagnostic graph, component state, driving mode management and host monitors.
 name: System.module
 
 instances:
@@ -35,9 +35,9 @@ subscribers:
   - name: control_cmd
   - name: control_mode
   - name: driving_mode/stable
-  - name: trajectory/source/status
-  - name: command/source/status
-  - name: command/filter/status
+  - name: trajectory_source/status
+  - name: command_source/status
+  - name: command_filter/status
 
 publishers:
   - name: component_state_monitor/component/launch/sensing
@@ -63,9 +63,15 @@ publishers:
   - name: operation_mode/availability
   - name: driving_mode/available
   - name: driving_mode/continuable
-  - name: fail_safe/mrm_state
-  - name: operation_mode/state
+  - name: driving_mode/request
   - name: driving_mode/info
+  # per-operator outputs sharing one topic each, bound by the system remaps
+  - name: mrm/comfortable_stop/mrm_state
+  - name: mrm/comfortable_stop/driving_mode_active
+  - name: mrm/emergency_stop/mrm_state
+  - name: mrm/emergency_stop/driving_mode_active
+  - name: operation_mode/state
+  - name: fail_safe/mrm_state
   - name: emergency/hazard_status
   - name: emergency/control_cmd
   - name: velocity_limit
@@ -77,9 +83,9 @@ servers:
   - name: operation_mode/change_autoware_control
 
 clients:
-  - name: trajectory/source/change
-  - name: command/source/change
-  - name: command/filter/change
+  - name: trajectory_source/change
+  - name: command_source/change
+  - name: command_filter/change
   - name: control_mode_request
 
 connections:
@@ -95,19 +101,18 @@ connections:
   - - aggregator.publisher.command_mode_availability
     - converter.subscriber.command_mode_availability
 
-  # driving mode manager inputs: mode flags, gate and vehicle status
+  # driving mode manager inputs
   - - aggregator.publisher.driving_mode_available
-    - driving_mode_manager.subscriber.driving_mode_available
+    - driving_mode_manager.subscriber.driving_mode/available
   - - aggregator.publisher.driving_mode_continuable
-    - driving_mode_manager.subscriber.driving_mode_continuable
+    - driving_mode_manager.subscriber.driving_mode/continuable
   - - subscriber.driving_mode/stable
-    - driving_mode_manager.subscriber.driving_mode_stable
-  # the MRM operators report their state on the shared /system/driving_mode/mrm_state (global port)
-  - - subscriber.trajectory/source/status
+    - driving_mode_manager.subscriber.driving_mode/stable
+  - - subscriber.trajectory_source/status
     - driving_mode_manager.subscriber.trajectory_source_status
-  - - subscriber.command/source/status
+  - - subscriber.command_source/status
     - driving_mode_manager.subscriber.command_source_status
-  - - subscriber.command/filter/status
+  - - subscriber.command_filter/status
     - driving_mode_manager.subscriber.command_filter_status
   - - subscriber.control_mode
     - driving_mode_manager.subscriber.control_mode_report
@@ -115,14 +120,22 @@ connections:
   # MRM operators
   - - subscriber.control_cmd
     - mrm_emergency_stop_operator.subscriber.control_cmd
-  - - driving_mode_manager.publisher.driving_mode_request
+  - - driving_mode_manager.publisher.driving_mode/request
     - mrm_comfortable_stop_operator.subscriber.driving_mode_request
-  - - driving_mode_manager.publisher.driving_mode_info
-    - mrm_comfortable_stop_operator.subscriber.driving_mode_info
-  - - driving_mode_manager.publisher.driving_mode_request
+  - - driving_mode_manager.publisher.driving_mode/request
     - mrm_emergency_stop_operator.subscriber.driving_mode_request
-  - - driving_mode_manager.publisher.driving_mode_info
+  - - driving_mode_manager.publisher.driving_mode/info
+    - mrm_comfortable_stop_operator.subscriber.driving_mode_info
+  - - driving_mode_manager.publisher.driving_mode/info
     - mrm_emergency_stop_operator.subscriber.driving_mode_info
+  - - mrm_comfortable_stop_operator.publisher.mrm_state
+    - driving_mode_manager.subscriber.driving_mode/mrm_state
+  - - mrm_emergency_stop_operator.publisher.mrm_state
+    - driving_mode_manager.subscriber.driving_mode/mrm_state
+  - - mrm_comfortable_stop_operator.publisher.driving_mode_active
+    - driving_mode_manager.subscriber.driving_mode/active
+  - - mrm_emergency_stop_operator.publisher.driving_mode_active
+    - driving_mode_manager.subscriber.driving_mode/active
 
   # outputs
   - - component_state_monitor.publisher.^
@@ -145,22 +158,32 @@ connections:
     - publisher.operation_mode/availability
   - - hazard_status_converter.publisher.hazard_status
     - publisher.emergency/hazard_status
-  - - driving_mode_manager.publisher.mrm_state
-    - publisher.fail_safe/mrm_state
   - - driving_mode_manager.publisher.operation_mode_state
     - publisher.operation_mode/state
-  - - driving_mode_manager.publisher.driving_mode_info
+  - - driving_mode_manager.publisher.mrm_state
+    - publisher.fail_safe/mrm_state
+  - - driving_mode_manager.publisher.driving_mode/request
+    - publisher.driving_mode/request
+  - - driving_mode_manager.publisher.driving_mode/info
     - publisher.driving_mode/info
+  - - mrm_comfortable_stop_operator.publisher.mrm_state
+    - publisher.mrm/comfortable_stop/mrm_state
+  - - mrm_comfortable_stop_operator.publisher.driving_mode_active
+    - publisher.mrm/comfortable_stop/driving_mode_active
+  - - mrm_emergency_stop_operator.publisher.mrm_state
+    - publisher.mrm/emergency_stop/mrm_state
+  - - mrm_emergency_stop_operator.publisher.driving_mode_active
+    - publisher.mrm/emergency_stop/driving_mode_active
   - - driving_mode_manager.server.change_operation_mode
     - server.operation_mode/change_operation_mode
   - - driving_mode_manager.server.change_autoware_control
     - server.operation_mode/change_autoware_control
   - - driving_mode_manager.client.trajectory_source_change
-    - client.trajectory/source/change
+    - client.trajectory_source/change
   - - driving_mode_manager.client.command_source_change
-    - client.command/source/change
+    - client.command_source/change
   - - driving_mode_manager.client.command_filter_change
-    - client.command/filter/change
+    - client.command_filter/change
   - - driving_mode_manager.client.control_mode_command
     - client.control_mode_request
   - - mrm_emergency_stop_operator.publisher.control_cmd

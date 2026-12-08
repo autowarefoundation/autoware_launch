@@ -7,7 +7,7 @@ launch:
       #         smart_mpc_trajectory_follower
       #         none
 
-  # external_cmd converter
+  # external_cmd_converter
   - arg:
       name: launch_external_cmd_converter
       default: "true"

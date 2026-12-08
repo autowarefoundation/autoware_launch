@@ -63,10 +63,6 @@ subscribers:
   - name: external/remote/turn_indicators_cmd
 
   - name: emergency_control_cmd
-  - name: emergency_turn_indicators_cmd
-  - name: emergency_hazard_lights_cmd
-  - name: emergency_gear_cmd
-
   - name: driving_mode/info
 
 publishers:
@@ -74,34 +70,38 @@ publishers:
   - name: command/gear_cmd
   - name: command/turn_indicators_cmd
   - name: command/hazard_lights_cmd
+  - name: trajectory
   - name: predicted_trajectory
   - name: external_emergency
   - name: control_evaluation
+  - name: trajectory_source/status
+  - name: command_source/status
+  - name: command_filter/status
   - name: driving_mode/stable
-  - name: trajectory/source/status
-  - name: command/source/status
-  - name: command/filter/status
   # official interfaces published under fixed node paths
   - name: vehicle_cmd_gate/is_paused
   - name: vehicle_cmd_gate/is_start_requested
   - name: vehicle_cmd_gate/is_stopped
 
 servers:
-  - name: trajectory/source/change
-  - name: command/source/change
-  - name: command/filter/change
   - name: external_emergency_service
+  - name: trajectory_source/change
+  - name: command_source/change
+  - name: command_filter/change
+  - name: external_cmd_selector/select_external_command
   - name: vehicle_cmd_gate/set_pause
   - name: vehicle_cmd_gate/set_stop
 
 connections:
   # TrajectoryGate
   - - subscriber.trajectory
-    - trajectory_gate.subscriber.main_trajectory
+    - trajectory_gate.subscriber.inputs/main/trajectory
 
   # TrajectoryFollower module
   - - trajectory_gate.publisher.trajectory
     - trajectory_follower.subscriber.trajectory
+  - - trajectory_gate.publisher.trajectory
+    - publisher.trajectory
   - - subscriber.odometry
     - trajectory_follower.subscriber.odometry
   - - subscriber.steering_status
@@ -144,30 +144,10 @@ connections:
     - command_gate.subscriber.planning_turn_indicators_cmd
   - - subscriber.hazard_lights_cmd
     - command_gate.subscriber.hazard_lights_cmd
-  - - external_command.publisher.local/control_cmd
-    - command_gate.subscriber.local/control_cmd
-  - - subscriber.external/local/gear_cmd
-    - command_gate.subscriber.local/gear_cmd
-  - - subscriber.external/local/turn_indicators_cmd
-    - command_gate.subscriber.local/turn_indicators_cmd
-  - - subscriber.external/local/hazard_lights_cmd
-    - command_gate.subscriber.local/hazard_lights_cmd
-  - - external_command.publisher.remote/control_cmd
-    - command_gate.subscriber.remote/control_cmd
-  - - subscriber.external/remote/gear_cmd
-    - command_gate.subscriber.remote/gear_cmd
-  - - subscriber.external/remote/turn_indicators_cmd
-    - command_gate.subscriber.remote/turn_indicators_cmd
-  - - subscriber.external/remote/hazard_lights_cmd
-    - command_gate.subscriber.remote/hazard_lights_cmd
   - - subscriber.emergency_control_cmd
     - command_gate.subscriber.emergency_control_cmd
-  - - subscriber.emergency_turn_indicators_cmd
-    - command_gate.subscriber.emergency_turn_indicators_cmd
-  - - subscriber.emergency_hazard_lights_cmd
-    - command_gate.subscriber.emergency_hazard_lights_cmd
-  - - subscriber.emergency_gear_cmd
-    - command_gate.subscriber.emergency_gear_cmd
+  - - subscriber.driving_mode/info
+    - command_gate.subscriber.driving_mode/info
 
   # ExternalCommand module
   - - subscriber.external/local/pedals_cmd
@@ -252,6 +232,10 @@ connections:
   # API ports
   - - command_gate.server.external_emergency_service
     - server.external_emergency_service
+  - - external_command.server.select_external_command
+    - server.external_cmd_selector/select_external_command
+  - - external_command.publisher.current_selector_mode
+    - publisher.external_cmd_selector/current_selector_mode
   - - command_gate.server.set_pause
     - server.vehicle_cmd_gate/set_pause
   - - command_gate.server.set_stop
@@ -262,24 +246,6 @@ connections:
     - publisher.vehicle_cmd_gate/is_start_requested
   - - command_gate.publisher.is_stopped
     - publisher.vehicle_cmd_gate/is_stopped
-
-  # driving mode management ports
-  - - subscriber.driving_mode/info
-    - command_gate.subscriber.driving_mode/info
-  - - command_gate.publisher.driving_mode/stable
-    - publisher.driving_mode/stable
-  - - trajectory_gate.publisher.source_status
-    - publisher.trajectory/source/status
-  - - trajectory_gate.server.source_change
-    - server.trajectory/source/change
-  - - command_gate.publisher.command/source/status
-    - publisher.command/source/status
-  - - command_gate.publisher.command/filter/status
-    - publisher.command/filter/status
-  - - command_gate.server.command/source/change
-    - server.command/source/change
-  - - command_gate.server.command/filter/change
-    - server.command/filter/change
 
   # Publishers
   - - command_gate.publisher.command/control_cmd
@@ -296,3 +262,19 @@ connections:
     - publisher.predicted_trajectory
   - - control_evaluator.publisher.metrics
     - publisher.control_evaluation
+
+  # driving mode manager interface
+  - - trajectory_gate.publisher.source_status
+    - publisher.trajectory_source/status
+  - - trajectory_gate.server.source_change
+    - server.trajectory_source/change
+  - - command_gate.publisher.command_source/status
+    - publisher.command_source/status
+  - - command_gate.publisher.command_filter/status
+    - publisher.command_filter/status
+  - - command_gate.server.command_source/change
+    - server.command_source/change
+  - - command_gate.server.command_filter/change
+    - server.command_filter/change
+  - - command_gate.publisher.driving_mode/stable
+    - publisher.driving_mode/stable
