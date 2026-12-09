@@ -79,7 +79,6 @@ publishers:
   - name: command_filter/status
   - name: driving_mode/stable
   # official interfaces published under fixed node paths
-  - name: external_cmd_selector/current_selector_mode
   - name: vehicle_cmd_gate/is_paused
   - name: vehicle_cmd_gate/is_start_requested
   - name: vehicle_cmd_gate/is_stopped
@@ -89,7 +88,6 @@ servers:
   - name: trajectory_source/change
   - name: command_source/change
   - name: command_filter/change
-  - name: external_cmd_selector/select_external_command
   - name: vehicle_cmd_gate/set_pause
   - name: vehicle_cmd_gate/set_stop
 
@@ -120,7 +118,7 @@ connections:
   - - subscriber.steering_offset_update
     - trajectory_follower.subscriber.steering_offset_update
 
-  # CommandGate module
+  # CommandGate module (autonomous)
   - - trajectory_follower.publisher.control_cmd
     - command_gate.subscriber.control_cmd
   - - subscriber.trajectory
@@ -150,15 +148,29 @@ connections:
   - - subscriber.driving_mode/info
     - command_gate.subscriber.driving_mode/info
 
+  # CommandGate module (external)
+  # - - external_command.publisher.local/control_cmd
+  #   - command_gate.subscriber.local/control_cmd
+  # - - subscriber.external/local/gear_cmd
+  #   - command_gate.subscriber.local/gear_cmd
+  # - - subscriber.external/local/turn_indicators_cmd
+  #   - command_gate.subscriber.local/turn_indicators_cmd
+  # - - subscriber.external/local/hazard_lights_cmd
+  #   - command_gate.subscriber.local/hazard_lights_cmd
+  # - - external_command.publisher.remote/control_cmd
+  #   - command_gate.subscriber.remote/control_cmd
+  # - - subscriber.external/remote/gear_cmd
+  #   - command_gate.subscriber.remote/gear_cmd
+  # - - subscriber.external/remote/turn_indicators_cmd
+  #   - command_gate.subscriber.remote/turn_indicators_cmd
+  # - - subscriber.external/remote/hazard_lights_cmd
+  #   - command_gate.subscriber.remote/hazard_lights_cmd
+
   # ExternalCommand module
   - - subscriber.external/local/pedals_cmd
     - external_command.subscriber.local/pedals_cmd
   - - subscriber.external/local/steering_cmd
     - external_command.subscriber.local/steering_cmd
-  - - subscriber.external/local/turn_indicators_cmd
-    - external_command.subscriber.local/turn_indicators_cmd
-  - - subscriber.external/local/hazard_lights_cmd
-    - external_command.subscriber.local/hazard_lights_cmd
   - - subscriber.external/local/gear_cmd
     - external_command.subscriber.local/gear_cmd
   - - subscriber.external/local/heartbeat
@@ -167,10 +179,6 @@ connections:
     - external_command.subscriber.remote/pedals_cmd
   - - subscriber.external/remote/steering_cmd
     - external_command.subscriber.remote/steering_cmd
-  - - subscriber.external/remote/turn_indicators_cmd
-    - external_command.subscriber.remote/turn_indicators_cmd
-  - - subscriber.external/remote/hazard_lights_cmd
-    - external_command.subscriber.remote/hazard_lights_cmd
   - - subscriber.external/remote/gear_cmd
     - external_command.subscriber.remote/gear_cmd
   - - subscriber.external/remote/heartbeat
@@ -241,10 +249,6 @@ connections:
   # API ports
   - - command_gate.server.external_emergency_service
     - server.external_emergency_service
-  - - external_command.server.select_external_command
-    - server.external_cmd_selector/select_external_command
-  - - external_command.publisher.current_selector_mode
-    - publisher.external_cmd_selector/current_selector_mode
   - - command_gate.server.set_pause
     - server.vehicle_cmd_gate/set_pause
   - - command_gate.server.set_stop
