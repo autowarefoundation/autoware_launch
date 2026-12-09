@@ -144,6 +144,9 @@ perception:
       - source: perception/autoware_probabilistic_occupancy_grid_map/config/synchronized_grid_map_fusion_node.param.yaml
         variants:
           - path: autoware_universe_launch/autoware_perception_config/config/occupancy_grid_map/synchronized_grid_map_fusion_node.param.yaml
+      - source: perception/autoware_probabilistic_occupancy_grid_map/config/virtual_scan.param.yaml
+        variants:
+          - path: autoware_universe_launch/autoware_perception_config/config/occupancy_grid_map/virtual_scan.param.yaml
 
       # Perception/traffic_light_recognition
       - source: perception/autoware_crosswalk_traffic_light_estimator/config/crosswalk_traffic_light_estimator.param.yaml
