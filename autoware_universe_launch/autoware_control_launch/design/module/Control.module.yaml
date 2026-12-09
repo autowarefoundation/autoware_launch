@@ -149,22 +149,22 @@ connections:
     - command_gate.subscriber.driving_mode/info
 
   # CommandGate module (external)
-  #- - external_command.publisher.local/control_cmd
-  #  - command_gate.subscriber.local/control_cmd
-  #- - subscriber.external/local/gear_cmd
-  #  - command_gate.subscriber.local/gear_cmd
-  #- - subscriber.external/local/turn_indicators_cmd
-  #  - command_gate.subscriber.local/turn_indicators_cmd
-  #- - subscriber.external/local/hazard_lights_cmd
-  #  - command_gate.subscriber.local/hazard_lights_cmd
-  #- - external_command.publisher.remote/control_cmd
-  #  - command_gate.subscriber.remote/control_cmd
-  #- - subscriber.external/remote/gear_cmd
-  #  - command_gate.subscriber.remote/gear_cmd
-  #- - subscriber.external/remote/turn_indicators_cmd
-  #  - command_gate.subscriber.remote/turn_indicators_cmd
-  #- - subscriber.external/remote/hazard_lights_cmd
-  #  - command_gate.subscriber.remote/hazard_lights_cmd
+  # - - external_command.publisher.local/control_cmd
+  #   - command_gate.subscriber.local/control_cmd
+  # - - subscriber.external/local/gear_cmd
+  #   - command_gate.subscriber.local/gear_cmd
+  # - - subscriber.external/local/turn_indicators_cmd
+  #   - command_gate.subscriber.local/turn_indicators_cmd
+  # - - subscriber.external/local/hazard_lights_cmd
+  #   - command_gate.subscriber.local/hazard_lights_cmd
+  # - - external_command.publisher.remote/control_cmd
+  #   - command_gate.subscriber.remote/control_cmd
+  # - - subscriber.external/remote/gear_cmd
+  #   - command_gate.subscriber.remote/gear_cmd
+  # - - subscriber.external/remote/turn_indicators_cmd
+  #   - command_gate.subscriber.remote/turn_indicators_cmd
+  # - - subscriber.external/remote/hazard_lights_cmd
+  #   - command_gate.subscriber.remote/hazard_lights_cmd
 
   # ExternalCommand module
   - - subscriber.external/local/pedals_cmd

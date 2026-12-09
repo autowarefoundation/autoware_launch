@@ -46,7 +46,7 @@ Which modules launch is a separate axis, selected by `module_preset`; the preset
 
 ## Notes
 
-For reducing processing load, we use the [Component](https://docs.ros.org/en/humble/Concepts/About-Composition.html) feature in ROS 2 (similar to Nodelet in ROS 1 )
+For reducing processing load, we use the [Component](https://docs.ros.org/en/humble/Concepts/Intermediate/About-Composition.html) feature in ROS 2 (similar to Nodelet in ROS 1 )
 
 ## Package Dependencies
 
