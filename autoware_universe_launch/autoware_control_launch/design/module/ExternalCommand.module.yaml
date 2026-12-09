@@ -19,7 +19,6 @@ subscribers:
   - name: remote/steering_cmd
   - name: remote/gear_cmd
   - name: remote/heartbeat
-  - name: current_gate_mode
   - name: odometry
 
 publishers:
@@ -27,7 +26,7 @@ publishers:
   - name: remote/control_cmd
 
 connections:
-  # ExternalCmdConverter (local)
+  # Subscription (local)
   - - subscriber.local/pedals_cmd
     - external_cmd_converter_local.subscriber.pedals_cmd
   - - subscriber.local/steering_cmd
@@ -36,14 +35,10 @@ connections:
     - external_cmd_converter_local.subscriber.gear_cmd
   - - subscriber.local/heartbeat
     - external_cmd_converter_local.subscriber.heartbeat
-  - - subscriber.current_gate_mode
-    - external_cmd_converter_local.subscriber.current_gate_mode
   - - subscriber.odometry
     - external_cmd_converter_local.subscriber.odometry
-  - - external_cmd_converter_local.publisher.control_cmd
-    - publisher.local/control_cmd
 
-  # ExternalCmdConverter (remote)
+  # Subscription (remote)
   - - subscriber.remote/pedals_cmd
     - external_cmd_converter_remote.subscriber.pedals_cmd
   - - subscriber.remote/steering_cmd
@@ -52,9 +47,11 @@ connections:
     - external_cmd_converter_remote.subscriber.gear_cmd
   - - subscriber.remote/heartbeat
     - external_cmd_converter_remote.subscriber.heartbeat
-  - - subscriber.current_gate_mode
-    - external_cmd_converter_remote.subscriber.current_gate_mode
   - - subscriber.odometry
     - external_cmd_converter_remote.subscriber.odometry
+
+  # Publishers
+  - - external_cmd_converter_local.publisher.control_cmd
+    - publisher.local/control_cmd
   - - external_cmd_converter_remote.publisher.control_cmd
     - publisher.remote/control_cmd
