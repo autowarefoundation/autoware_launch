@@ -138,7 +138,6 @@ node_groups:
     nodes:
       - /control/trajectory_follower/controller_node_exe
       - /control/command_gate/shift_decider
-      - /control/command_gate/vehicle_cmd_gate
       - /control/command_gate/autoware_operation_mode_transition_manager
   - name: control_check_container
     type: ros2_component_container_mt
@@ -233,6 +232,8 @@ connections:
     - planning.subscriber.pointcloud
   - - perception.publisher.traffic_light_recognition/traffic_signals
     - planning.subscriber.traffic_signals
+  - - system.publisher.operation_mode/state
+    - planning.subscriber.operation_mode_state
   - - control.publisher.command/control_cmd
     - planning.subscriber.control_cmd
   - - control.publisher.predicted_trajectory
@@ -254,6 +255,8 @@ connections:
     - control.subscriber.planning_turn_indicators_cmd
   - - planning.publisher.hazard_lights_cmd
     - control.subscriber.hazard_lights_cmd
+  - - system.publisher.operation_mode/state
+    - control.subscriber.operation_mode_state
 
   - - adapi.publisher.api/operation_mode/state
     - control.subscriber.api_operation_mode_state
@@ -301,37 +304,23 @@ connections:
   - - system.publisher.emergency/control_cmd
     - control.subscriber.emergency_control_cmd
 
-  # driving mode management
-  - - system.publisher.operation_mode/state
-    - planning.subscriber.operation_mode_state
-  - - system.publisher.operation_mode/state
-    - control.subscriber.operation_mode_state
-  - - system.publisher.operation_mode/state
-    - vehicle.subscriber.operation_mode_state
-  - - system.publisher.operation_mode/state
-    - adapi.subscriber.system/operation_mode/state
-  - - system.server.operation_mode/change_operation_mode
-    - adapi.client.system/operation_mode/change_operation_mode
-  - - system.server.operation_mode/change_autoware_control
-    - adapi.client.system/operation_mode/change_autoware_control
-  - - system.publisher.driving_mode/info
-    - control.subscriber.driving_mode/info
+  # driving mode manager and the gates it switches
   - - control.publisher.driving_mode/stable
     - system.subscriber.driving_mode/stable
-  - - control.publisher.trajectory/source/status
-    - system.subscriber.trajectory/source/status
-  - - control.server.trajectory/source/change
-    - system.client.trajectory/source/change
-  - - control.publisher.command/source/status
-    - system.subscriber.command/source/status
-  - - control.publisher.command/filter/status
-    - system.subscriber.command/filter/status
-  - - control.server.command/source/change
-    - system.client.command/source/change
-  - - control.server.command/filter/change
-    - system.client.command/filter/change
-  - - vehicle.server.control_mode_request
-    - system.client.control_mode_request
+  - - system.publisher.driving_mode/info
+    - control.subscriber.driving_mode/info
+  - - control.publisher.trajectory_source/status
+    - system.subscriber.trajectory_source/status
+  - - control.publisher.command_source/status
+    - system.subscriber.command_source/status
+  - - control.publisher.command_filter/status
+    - system.subscriber.command_filter/status
+  - - control.server.trajectory_source/change
+    - system.client.trajectory_source/change
+  - - control.server.command_source/change
+    - system.client.command_source/change
+  - - control.server.command_filter/change
+    - system.client.command_filter/change
 
   - - control.publisher.command/control_cmd
     - vehicle.subscriber.control_cmd
@@ -341,10 +330,14 @@ connections:
     - vehicle.subscriber.hazard_lights_cmd
   - - control.publisher.command/turn_indicators_cmd
     - vehicle.subscriber.turn_indicators_cmd
+  - - system.publisher.operation_mode/state
+    - vehicle.subscriber.operation_mode_state
   - - localization.publisher.kinematic_state
     - vehicle.subscriber.odometry
   - - localization.publisher.acceleration
     - vehicle.subscriber.accel
+  - - vehicle.server.control_mode_request
+    - system.client.control_mode_request
 
   - - vehicle.publisher.status/control_mode
     - control.subscriber.control_mode_report
@@ -404,8 +397,14 @@ connections:
   - - adapi.server.api/routing/change_route_points
     - api.client.api/routing/change_route_points
 
+  - - system.publisher.operation_mode/state
+    - adapi.subscriber.system/operation_mode/state
   - - system.publisher.operation_mode/availability
     - adapi.subscriber.system/operation_mode/availability
+  - - system.server.operation_mode/change_operation_mode
+    - adapi.client.system/operation_mode/change_operation_mode
+  - - system.server.operation_mode/change_autoware_control
+    - adapi.client.system/operation_mode/change_autoware_control
   - - system.publisher.diagnostics_graph/struct
     - adapi.subscriber.system/diagnostics_graph/struct
   - - system.publisher.diagnostics_graph/status
@@ -456,6 +455,35 @@ remaps:
     topic: /api/external/set/rtc_commands
   - source: api.server.api/external/set/rtc_auto_mode
     topic: /api/external/set/rtc_auto_mode
+  - source: system.publisher.operation_mode/state
+    topic: /system/operation_mode/state
+  - source: system.server.operation_mode/change_operation_mode
+    topic: /system/operation_mode/change_operation_mode
+  - source: system.server.operation_mode/change_autoware_control
+    topic: /system/operation_mode/change_autoware_control
+  # every MRM operator reports on one shared topic per flag
+  - source: system.publisher.mrm/comfortable_stop/mrm_state
+    topic: /system/driving_mode/mrm_state
+  - source: system.publisher.mrm/emergency_stop/mrm_state
+    topic: /system/driving_mode/mrm_state
+  - source: system.publisher.mrm/comfortable_stop/driving_mode_active
+    topic: /system/driving_mode/active
+  - source: system.publisher.mrm/emergency_stop/driving_mode_active
+    topic: /system/driving_mode/active
+  - source: control.publisher.driving_mode/stable
+    topic: /system/driving_mode/stable
+  - source: control.publisher.trajectory_source/status
+    topic: /control/trajectory_gate/source/status
+  - source: control.server.trajectory_source/change
+    topic: /control/trajectory_gate/source/change
+  - source: control.publisher.command_source/status
+    topic: /control/control_command_gate/source/status
+  - source: control.server.command_source/change
+    topic: /control/control_command_gate/source/change
+  - source: control.publisher.command_filter/status
+    topic: /control/control_command_gate/filter/status
+  - source: control.server.command_filter/change
+    topic: /control/control_command_gate/filter/change
   - source: control.publisher.external_emergency
     topic: /api/autoware/get/emergency
   - source: control.server.external_emergency_service
@@ -571,12 +599,6 @@ remaps:
     topic: /api/vehicle/doors/layout
   - source: adapi.server.autoware/shutdown
     topic: /autoware/shutdown
-  - source: system.publisher.operation_mode/state
-    topic: /system/operation_mode/state
-  - source: system.server.operation_mode/change_operation_mode
-    topic: /system/operation_mode/change_operation_mode
-  - source: system.server.operation_mode/change_autoware_control
-    topic: /system/operation_mode/change_autoware_control
   - source: system.publisher.diagnostics_graph/struct
     topic: /diagnostics_graph/struct
   - source: system.publisher.diagnostics_graph/status
@@ -717,14 +739,14 @@ E2ESimulation:
         - control.subscriber.steering_status
       - - awsim.publisher.vehicle/status/steering_status
         - planning.subscriber.steering_status
+      - - awsim.server.control/control_mode_request
+        - system.client.control_mode_request
       - - awsim.publisher.vehicle/status/gear_status
         - control.subscriber.gear_status
       - - awsim.publisher.vehicle/status/control_mode
         - control.subscriber.control_mode_report
       - - awsim.publisher.vehicle/status/control_mode
         - system.subscriber.control_mode
-      - - awsim.server.control/control_mode_request
-        - system.client.control_mode_request
       - - control.publisher.command/control_cmd
         - awsim.subscriber.control/command/control_cmd
       - - control.publisher.command/gear_cmd

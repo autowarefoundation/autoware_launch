@@ -41,9 +41,9 @@ parameters:
   - node: /system/mrm_emergency_stop_operator
     param_files:
       - param_file: $(find-pkg-share autoware_system_launch)/config/mrm_emergency_stop_operator/mrm_emergency_stop_operator.param.yaml
-  - node: /system/mrm_handler
+  - node: /system/driving_mode_manager
     param_files:
-      - param_file: $(find-pkg-share autoware_system_launch)/config/mrm_handler/mrm_handler.param.yaml
+      - config: $(find-pkg-share autoware_driving_mode_manager)/config/driving_mode_manager.param.yaml
   - node: /system/converter
     param_files:
       - param_file: $(find-pkg-share autoware_system_launch)/config/command_mode/converter.param.yaml
