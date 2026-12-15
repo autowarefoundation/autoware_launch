@@ -8,6 +8,7 @@ units:
       - { type: link, link: /autoware/control/emergency_braking }
       - { type: link, link: /autoware/control/performance_monitoring/lane_departure }
       - { type: link, link: /autoware/control/performance_monitoring/control_state }
+      - { type: link, link: /autoware/control/command_gate_input/main }
 
   - path: /autoware/control/node_alive_monitoring/command_gate
     type: or
@@ -18,11 +19,13 @@ units:
   - path: /autoware/control/local
     type: and
     list:
+      - { type: link, link: /autoware/control/command_gate_input/local }
       - { type: link, link: /autoware/control/topic_rate_check/external_cmd_converter_local }
 
   - path: /autoware/control/remote
     type: and
     list:
+      - { type: link, link: /autoware/control/command_gate_input/remote }
       - { type: link, link: /autoware/control/topic_rate_check/external_cmd_converter_remote }
 
   - path: /autoware/control/topic_rate_check/trajectory_follower
@@ -59,6 +62,21 @@ units:
     type: diag
     node: controller_node_exe
     name: control_state
+
+  - path: /autoware/control/command_gate_input/main
+    type: diag
+    node: control_command_gate
+    name: timeout_main
+
+  - path: /autoware/control/command_gate_input/local
+    type: diag
+    node: control_command_gate
+    name: timeout_local
+
+  - path: /autoware/control/command_gate_input/remote
+    type: diag
+    node: control_command_gate
+    name: timeout_remote
 
   - path: /autoware/control/topic_rate_check/external_cmd_converter_local
     type: diag
