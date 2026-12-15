@@ -67,6 +67,7 @@ parameters:
       - param_path: $(find-pkg-share autoware_planning_config)/config/scenario_planning/common/common.param.yaml
       - param_path: $(find-pkg-share autoware_planning_config)/config/scenario_planning/common/nearest_search.param.yaml
       - param_path: $(find-pkg-share autoware_planning_config)/config/scenario_planning/lane_driving/motion_planning/autoware_path_optimizer/path_optimizer.param.yaml
+      - vehicle_param: $(find-pkg-share autoware_sample_designs)/config/sample_vehicle/vehicle_info.param.yaml
   - node: /planning/scenario_planning/lane_driving/motion_planning/motion_velocity_planner
     param_files:
       - param_path: $(find-pkg-share autoware_planning_config)/config/scenario_planning/common/common.param.yaml
@@ -91,15 +92,20 @@ parameters:
       - param_path: $(find-pkg-share autoware_planning_config)/config/scenario_planning/common/common.param.yaml
       - param_path: $(find-pkg-share autoware_planning_config)/config/scenario_planning/common/nearest_search.param.yaml
       - param_path: $(find-pkg-share autoware_planning_config)/config/scenario_planning/lane_driving/motion_planning/path_smoother/elastic_band_smoother.param.yaml
+      - vehicle_param: $(find-pkg-share autoware_sample_designs)/config/sample_vehicle/vehicle_info.param.yaml
   - node: /planning/scenario_planning/lane_driving/motion_planning/surround_obstacle_checker
     param_files:
       - param_path: $(find-pkg-share autoware_planning_config)/config/scenario_planning/common/common.param.yaml
       - param_path: $(find-pkg-share autoware_planning_config)/config/scenario_planning/common/nearest_search.param.yaml
       - param_path: $(find-pkg-share autoware_planning_config)/config/scenario_planning/lane_driving/motion_planning/surround_obstacle_checker/surround_obstacle_checker.param.yaml
+  - node: /planning/scenario_planning/parking/costmap_generator
+    param_files:
+      - vehicle_param: $(find-pkg-share autoware_sample_designs)/config/sample_vehicle/vehicle_info.param.yaml
   - node: /planning/scenario_planning/parking/freespace_planner
     param_files:
       - param_path: $(find-pkg-share autoware_planning_config)/config/scenario_planning/common/common.param.yaml
       - param_path: $(find-pkg-share autoware_planning_config)/config/scenario_planning/parking/freespace_planner/freespace_planner.param.yaml
+      - vehicle_param: $(find-pkg-share autoware_sample_designs)/config/sample_vehicle/vehicle_info.param.yaml
   - node: /planning//planning_evaluator
     param_files:
       - param_path: $(find-pkg-share autoware_planning_config)/config/scenario_planning/common/common.param.yaml
