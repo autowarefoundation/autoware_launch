@@ -1,0 +1,14 @@
+autoware_system_design_format: 0.5.0
+
+name: VelodyneVLS128.device
+
+description: Rotating 128-channel LiDAR streaming its packets over Ethernet.
+
+role: sensor
+
+hardware: lidar
+
+interfaces:
+  - name: eth0
+    type: ethernet
+    bitrate: 1G

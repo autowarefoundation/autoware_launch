@@ -42,6 +42,31 @@ compute_units:
     kind: offboard
     description: Data sources of the simulation modes, outside the vehicle.
 
+peripherals:
+  - name: lidar_top
+    node: /sensing/lidar/top/lidar
+    parameters: &lidar_network
+      - name: sensor_ip
+        value: address
+      - name: host_ip
+        value: host_address
+  - name: lidar_left
+    node: /sensing/lidar/left/lidar
+    parameters: *lidar_network
+  - name: lidar_right
+    node: /sensing/lidar/right/lidar
+    parameters: *lidar_network
+  - name: imu
+    node: /sensing/imu/tamagawa/socket_can_receiver
+    parameters:
+      - name: interface
+        value: host_interface
+  - name: gnss
+    node: /sensing/gnss/ublox
+  - name: vehicle_controller
+    description: Drive-by-wire controller the vehicle interface commands.
+    node: /vehicle/vehicle_interface
+
 global_parameters:
   param_files:
     - $(var config_path)/$(var vehicle_model)/vehicle_info.param.yaml
