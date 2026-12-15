@@ -16,10 +16,6 @@ parameters:
         value: 0.5
       - name: frame_id
         value: velodyne_top
-      - name: sensor_ip
-        value: 192.168.1.201
-      - name: host_ip
-        value: 192.168.1.10
       - name: data_port
         value: 2368
       - name: scan_phase
@@ -74,10 +70,6 @@ parameters:
         value: 0.4
       - name: frame_id
         value: velodyne_left
-      - name: sensor_ip
-        value: 192.168.1.202
-      - name: host_ip
-        value: 192.168.1.10
       - name: data_port
         value: 2369
       - name: scan_phase
@@ -134,10 +126,6 @@ parameters:
         value: 0.4
       - name: frame_id
         value: velodyne_right
-      - name: sensor_ip
-        value: 192.168.1.203
-      - name: host_ip
-        value: 192.168.1.10
       - name: data_port
         value: 2370
       - name: scan_phase

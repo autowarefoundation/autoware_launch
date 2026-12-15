@@ -1,0 +1,13 @@
+autoware_system_design_format: 0.5.0
+
+name: UbloxGnss.device
+
+description: GNSS receiver on a USB serial port.
+
+role: sensor
+
+hardware: gnss
+
+interfaces:
+  - name: usb0
+    type: usb

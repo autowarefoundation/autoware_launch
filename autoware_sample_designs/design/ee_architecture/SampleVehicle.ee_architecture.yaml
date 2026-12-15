@@ -1,0 +1,90 @@
+autoware_system_design_format: 0.5.0
+
+name: SampleVehicle.ee_architecture
+
+description: One ECU running the Autoware stack on its host; the LiDARs reach it through an Ethernet switch, the IMU and the vehicle controller are each on a CAN bus and the GNSS receiver is on USB.
+
+networks:
+  - name: lidar
+    subnet: 192.168.1.0/24
+
+devices:
+  - name: ecu
+    hardware: x86_64
+    interfaces:
+      - name: eth0
+        network: lidar
+        address: 192.168.1.10
+      - name: can0
+        type: can
+        bitrate: 500k
+      - name: can1
+        type: can
+        bitrate: 500k
+      - name: usb0
+        type: usb
+    environments:
+      - name: host
+  - name: lidar_switch
+    role: switch
+    interfaces:
+      - name: p1
+      - name: p2
+      - name: p3
+      - name: up
+  - name: lidar_top
+    device: VelodyneVLS128.device
+    interfaces:
+      - name: eth0
+        network: lidar
+        address: 192.168.1.201
+  - name: lidar_left
+    device: VelodyneVLP16.device
+    interfaces:
+      - name: eth0
+        network: lidar
+        address: 192.168.1.202
+  - name: lidar_right
+    device: VelodyneVLP16.device
+    interfaces:
+      - name: eth0
+        network: lidar
+        address: 192.168.1.203
+  - name: imu
+    device: TamagawaImu.device
+  - name: gnss
+    device: UbloxGnss.device
+  - name: vehicle_controller
+    device: SampleVehicleController.device
+
+connections:
+  - name: ecu_lidar
+    link: [ecu.eth0, lidar_switch.up]
+  - name: lidar_top
+    link: [lidar_top.eth0, lidar_switch.p1]
+  - name: lidar_left
+    link: [lidar_left.eth0, lidar_switch.p2]
+  - name: lidar_right
+    link: [lidar_right.eth0, lidar_switch.p3]
+  - name: imu_can
+    bus: [ecu.can0, imu.can0]
+  - name: vehicle_can
+    bus: [ecu.can1, vehicle_controller.can0]
+  - name: gnss
+    link: [gnss.usb0, ecu.usb0]
+
+bindings:
+  - compute_unit: main_ecu
+    environment: ecu/host
+  - peripheral: lidar_top
+    device: lidar_top
+  - peripheral: lidar_left
+    device: lidar_left
+  - peripheral: lidar_right
+    device: lidar_right
+  - peripheral: imu
+    device: imu
+  - peripheral: gnss
+    device: gnss
+  - peripheral: vehicle_controller
+    device: vehicle_controller

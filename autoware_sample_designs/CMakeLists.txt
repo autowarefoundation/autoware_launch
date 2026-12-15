@@ -26,4 +26,4 @@ autoware_system_designer_generate_robot_description(
   CONFIG_DIRS config/sample_vehicle
 )
 
-autoware_system_designer_build_deploy(${PROJECT_NAME} AutowareSample.system)
+autoware_system_designer_build_deploy(${PROJECT_NAME} autoware_sample.deployments)

@@ -1,0 +1,10 @@
+autoware_system_design_format: 0.5.0
+
+base: AutowareSample.system
+
+ee_architectures:
+  - SampleVehicle.ee_architecture
+
+deploy_list:
+  - name: sample_vehicle
+    ee_architecture: SampleVehicle.ee_architecture
