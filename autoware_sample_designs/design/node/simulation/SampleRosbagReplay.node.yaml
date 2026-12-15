@@ -1,14 +1,14 @@
-autoware_system_design_format: 0.3.0
+autoware_system_design_format: 0.5.0
 
 name: SampleRosbagReplay.node
 
+description: Recorded sensor and vehicle data, served by a rosbag player started beside the system.
+
 package:
   name: rosbag2
-  provider: dummy
 
 launch:
-  executable: rosbag2
-  node_output: screen
+  launch_state: design_only
 
 # interfaces
 subscribers: []
@@ -31,6 +31,10 @@ publishers:
   - name: sensing/lidar/top/velodyne_packets
     message_type: velodyne_msgs/msg/VelodyneScan
   # VEHICLE
+  - name: vehicle/status/control_mode
+    message_type: autoware_vehicle_msgs/msg/ControlModeReport
+  - name: vehicle/status/steering_status
+    message_type: autoware_vehicle_msgs/msg/SteeringReport
   - name: vehicle/status/velocity_status
     message_type: autoware_vehicle_msgs/msg/VelocityReport
 

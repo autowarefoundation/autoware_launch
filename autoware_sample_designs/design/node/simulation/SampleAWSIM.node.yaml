@@ -1,14 +1,14 @@
-autoware_system_design_format: 0.3.0
+autoware_system_design_format: 0.5.0
 
 name: SampleAWSIM.node
 
+description: Simulated sensors and vehicle, served by the AWSIM process started beside the system.
+
 package:
   name: awsim
-  provider: dummy
 
 launch:
-  executable: AWSIM
-  node_output: screen
+  launch_state: design_only
 
 # interfaces
 subscribers:
