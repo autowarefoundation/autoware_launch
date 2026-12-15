@@ -3,11 +3,6 @@ autoware_system_design_format: 0.3.0
 name: sample_system_sensing.parameter_set
 
 parameters:
-  - node: /sensing/vehicle_velocity_converter
-    param_files: []
-    param_values:
-      - name: use_sim_time
-        value: false
   - node: /sensing/lidar/top/lidar
     param_files: []
     param_values:
@@ -35,8 +30,6 @@ parameters:
         value: 360
       - name: udp_only
         value: false
-      - name: use_sim_time
-        value: false
   - node: /sensing/lidar/top/crop_box_filter_self
     param_files:
       - crop_box_filter_param_file: $(find-pkg-share autoware_sample_designs)/config/sample_vehicle/crop_box_self.param.yaml
@@ -45,8 +38,6 @@ parameters:
         value: base_link
       - name: output_frame
         value: base_link
-      - name: use_sim_time
-        value: false
       - name: processing_time_threshold_sec
         value: 0.01
   - node: /sensing/lidar/top/crop_box_filter_wheels
@@ -57,8 +48,6 @@ parameters:
         value: base_link
       - name: output_frame
         value: base_link
-      - name: use_sim_time
-        value: false
       - name: processing_time_threshold_sec
         value: 0.01
   - node: /sensing/lidar/top/distortion_corrector_node
@@ -69,8 +58,6 @@ parameters:
         value: base_link
       - name: output_frame
         value: base_link
-      - name: use_sim_time
-        value: false
   - node: /sensing/lidar/top/ring_outlier_filter
     param_files:
       - param_file: $(find-pkg-share autoware_sample_designs)/config/sensing/lidar/ring_outlier_filter_node.param.yaml
@@ -101,8 +88,6 @@ parameters:
         value: 60
       - name: udp_only
         value: false
-      - name: use_sim_time
-        value: false
       - name: calibration_file
         value: $(find-pkg-share nebula_velodyne_decoders)/calibration/VLP16.yaml
   - node: /sensing/lidar/left/crop_box_filter_self
@@ -113,8 +98,6 @@ parameters:
         value: base_link
       - name: output_frame
         value: base_link
-      - name: use_sim_time
-        value: false
       - name: processing_time_threshold_sec
         value: 0.01
   - node: /sensing/lidar/left/crop_box_filter_wheels
@@ -125,8 +108,6 @@ parameters:
         value: base_link
       - name: output_frame
         value: base_link
-      - name: use_sim_time
-        value: false
       - name: processing_time_threshold_sec
         value: 0.01
   - node: /sensing/lidar/left/distortion_corrector_node
@@ -137,8 +118,6 @@ parameters:
         value: base_link
       - name: output_frame
         value: base_link
-      - name: use_sim_time
-        value: false
   - node: /sensing/lidar/left/ring_outlier_filter
     param_files:
       - param_file: $(find-pkg-share autoware_sample_designs)/config/sensing/lidar/ring_outlier_filter_node.param.yaml
@@ -169,8 +148,6 @@ parameters:
         value: 60
       - name: udp_only
         value: false
-      - name: use_sim_time
-        value: false
       - name: calibration_file
         value: $(find-pkg-share nebula_velodyne_decoders)/calibration/VLP16.yaml
   - node: /sensing/lidar/right/crop_box_filter_self
@@ -181,8 +158,6 @@ parameters:
         value: base_link
       - name: output_frame
         value: base_link
-      - name: use_sim_time
-        value: false
       - name: processing_time_threshold_sec
         value: 0.01
   - node: /sensing/lidar/right/crop_box_filter_wheels
@@ -193,8 +168,6 @@ parameters:
         value: base_link
       - name: output_frame
         value: base_link
-      - name: use_sim_time
-        value: false
       - name: processing_time_threshold_sec
         value: 0.01
   - node: /sensing/lidar/right/distortion_corrector_node
@@ -205,8 +178,6 @@ parameters:
         value: base_link
       - name: output_frame
         value: base_link
-      - name: use_sim_time
-        value: false
   - node: /sensing/lidar/right/ring_outlier_filter
     param_files:
       - param_file: $(find-pkg-share autoware_sample_designs)/config/sensing/lidar/ring_outlier_filter_node.param.yaml
@@ -218,17 +189,9 @@ parameters:
         value: base_link
       - name: input_frame
         value: base_link
-      - name: use_sim_time
-        value: false
   - node: /sensing/imu/gyro_bias_estimator
     param_files:
       - imu_corrector_param_file: $(find-pkg-share sample_sensor_kit_description)/config/imu_corrector.param.yaml
-    param_values:
-      - name: use_sim_time
-        value: false
   - node: /sensing/imu/imu_corrector
     param_files:
       - param_file: $(find-pkg-share sample_sensor_kit_description)/config/imu_corrector.param.yaml
-    param_values:
-      - name: use_sim_time
-        value: false

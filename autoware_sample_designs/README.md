@@ -76,6 +76,13 @@ autoware_sample_designs/
 
 The `AutowareSample.system.yaml` defines four operating modes — `Runtime`, `LoggingSimulation`, `PlanningSimulation`, and `E2ESimulation` — each with mode-specific component overrides and connections.
 
+The system design also declares:
+
+- `compute_units`: `main_ecu`, and the offboard `simulation_host` for the data sources of the simulation modes. The rosbag player and AWSIM are `design_only` nodes: they are in the graph for their topics and are started beside the system.
+- `global_parameters`: the vehicle info and `use_sim_time`, received by every node. The simulation modes override `use_sim_time`.
+- Debug nodes: evaluators and visualizers are marked `debug`, so a build or launch at `debug_level: off` leaves them out.
+- `observations`: each topic state monitor takes its topic and message type from a topic selection in `universe_system.parameter_set.yaml`.
+
 ## Relationship with `autoware_launch`
 
 `autoware_sample_designs` is **independent** of `autoware_launch` as a system builder.
