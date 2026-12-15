@@ -44,9 +44,6 @@ parameters:
   - node: /system/driving_mode_manager
     param_files:
       - config: $(find-pkg-share autoware_driving_mode_manager)/config/driving_mode_manager.param.yaml
-  - node: /system/converter
-    param_files:
-      - param_file: $(find-pkg-share autoware_system_launch)/config/command_mode/converter.param.yaml
   - node: /system/aggregator
     param_values:
       - name: graph_file
