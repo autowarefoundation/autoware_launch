@@ -17,8 +17,6 @@ instances:
     entity: ComponentStateMonitor.module
   - name: aggregator
     entity: DiagnosticGraphAggregator.node
-  - name: converter
-    entity: OperationModeAvailabilityConverter.node
   - name: hazard_status_converter
     entity: HazardStatusConverter.node
   - name: logging_diag_graph
@@ -60,7 +58,6 @@ publishers:
   - name: diagnostics_graph/status
   - name: diagnostics_graph/unknowns
   - name: command_mode/availability
-  - name: operation_mode/availability
   - name: driving_mode/available
   - name: driving_mode/continuable
   - name: driving_mode/request
@@ -98,8 +95,6 @@ connections:
     - logging_diag_graph.subscriber.diag_graph_struct
   - - aggregator.publisher.status
     - logging_diag_graph.subscriber.diag_graph_status
-  - - aggregator.publisher.command_mode_availability
-    - converter.subscriber.command_mode_availability
 
   # driving mode manager inputs
   - - aggregator.publisher.driving_mode_available
@@ -154,8 +149,6 @@ connections:
     - publisher.driving_mode/continuable
   - - aggregator.server.reset
     - server.diagnostics_graph/reset
-  - - converter.publisher.operation_mode_availability
-    - publisher.operation_mode/availability
   - - hazard_status_converter.publisher.hazard_status
     - publisher.emergency/hazard_status
   - - driving_mode_manager.publisher.operation_mode_state

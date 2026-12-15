@@ -399,8 +399,6 @@ connections:
 
   - - system.publisher.operation_mode/state
     - adapi.subscriber.system/operation_mode/state
-  - - system.publisher.operation_mode/availability
-    - adapi.subscriber.system/operation_mode/availability
   - - system.server.operation_mode/change_operation_mode
     - adapi.client.system/operation_mode/change_operation_mode
   - - system.server.operation_mode/change_autoware_control
