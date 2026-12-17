@@ -67,7 +67,10 @@ autoware_sample_designs/
 │   ├── module/            # Reusable subsystem modules (sensing, perception, …)
 │   ├── system/
 │   │   └── AutowareSample.system.yaml   # Top-level system definition
-│   └── parameter_set/     # Parameter overrides per node, per mode
+│   ├── parameter_set/     # Parameter overrides per node, per mode
+│   ├── device/            # Hardware kinds of the vehicle (experimental)
+│   └── ee_architecture/   # Devices, wiring and bindings of the vehicle (experimental)
+├── deployment/            # Deployments table: the deploys of the system
 ├── config/                # Shared parameter YAML files (owned by this package)
 ├── urdf/                  # Vehicle URDF
 ├── workspace.yaml         # Provider resolution rules for the system designer
@@ -75,6 +78,14 @@ autoware_sample_designs/
 ```
 
 The `AutowareSample.system.yaml` defines four operating modes — `Runtime`, `LoggingSimulation`, `PlanningSimulation`, and `E2ESimulation` — each with mode-specific component overrides and connections.
+
+The system design also declares:
+
+- `compute_units`: `main_ecu`, and the offboard `simulation_host` for the data sources of the simulation modes. The rosbag player and AWSIM are `design_only` nodes: they are in the graph for their topics and are started beside the system.
+- `global_parameters`: the vehicle info and `use_sim_time`, received by every node. The simulation modes override `use_sim_time`.
+- Debug nodes: evaluators and visualizers are marked `debug`, so a build or launch at `debug_level: off` leaves them out.
+- `observations`: each topic state monitor takes its topic and message type from a topic selection in `universe_system.parameter_set.yaml`.
+- `peripherals`: the LiDARs, IMU, GNSS receiver and vehicle controller, each with the node that talks to it. `SampleVehicle.ee_architecture.yaml` binds them to devices and gives the LiDAR addresses and the CAN interface of the IMU; the format is experimental.
 
 ## Relationship with `autoware_launch`
 
@@ -106,7 +117,7 @@ colcon build --symlink-install \
     --cmake-args -DCMAKE_BUILD_TYPE=Release
 ```
 
-This invokes `autoware_system_designer_build_deploy()` from `CMakeLists.txt`, which processes `AutowareSample.system.yaml` and generates all launch files under `install/`.
+This invokes `autoware_system_designer_build_deploy()` from `CMakeLists.txt`, which processes the `sample_vehicle` deploy of `AutowareSample.system.yaml`, listed in `deployment/autoware_sample.deployments.yaml`, and generates all launch files under `install/`.
 
 ## Launching the System
 

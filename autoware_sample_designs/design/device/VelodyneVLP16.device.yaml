@@ -1,0 +1,16 @@
+autoware_system_design_format: 0.5.0
+
+name: VelodyneVLP16.device
+
+description: Rotating 16-channel LiDAR streaming its packets over Ethernet.
+
+role: sensor
+
+hardware: lidar
+
+interfaces:
+  - name: eth0
+    type: ethernet
+    bitrate: 100M
+    data_rate: 7.5M
+    description: Data packets of 1248-byte frames at 754 packets/s, single return.

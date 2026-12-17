@@ -8,8 +8,6 @@ package:
 
 launch:
   executable: ublox_gps_node
-  respawn: true
-  respawn_delay: 1.0
 
 subscribers: []
 
