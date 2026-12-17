@@ -23,4 +23,10 @@ param_files: []
 param_values: []
 
 # processes
-processes: []
+processes:
+  # renders the displays of the configuration at its frame rate
+  - name: render
+    trigger_conditions:
+      - periodic: 30.0 # Hz
+    outcomes:
+      - terminal: null
