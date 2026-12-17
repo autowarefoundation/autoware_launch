@@ -25,6 +25,7 @@ devices:
         type: usb
     environments:
       - name: host
+        provides: [gpu]
   - name: lidar_switch
     role: switch
     interfaces:

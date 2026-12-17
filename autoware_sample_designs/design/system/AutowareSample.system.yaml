@@ -38,6 +38,7 @@ parameter_sets:
 compute_units:
   - name: main_ecu
     description: Autoware stack of the vehicle.
+    requires: [gpu]
   - name: simulation_host
     kind: offboard
     description: Data sources of the simulation modes, outside the vehicle.
