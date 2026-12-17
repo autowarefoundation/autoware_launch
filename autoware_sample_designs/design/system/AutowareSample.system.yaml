@@ -984,8 +984,6 @@ PlanningSimulation:
       - source: planning_sim_rviz_plugin.publisher.simulation/dummy_perception_publisher/object_info
         topic: /simulation/dummy_perception_publisher/object_info
       # localization (PlanningSimApiLocalization / PoseInitializer)
-      - source: localization.publisher.initialpose3d
-        topic: /initialpose3d
       - source: localization.server.localization/initialize
         topic: /localization/initialize
       - source: localization.publisher.localization/initialization_state
