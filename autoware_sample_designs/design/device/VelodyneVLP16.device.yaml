@@ -12,3 +12,5 @@ interfaces:
   - name: eth0
     type: ethernet
     bitrate: 100M
+    data_rate: 7.5M
+    description: Data packets of 1248-byte frames at 754 packets/s, single return.
