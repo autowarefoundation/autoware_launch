@@ -24,7 +24,10 @@
   <arg name="sync_param_path" default="$(var perception_config_dir)/object_recognition/detection/image_projection_based_fusion/fusion_common.param.yaml"/>
   <!-- With the CUDA ground segmentation, crop box and scan ground filter run in one CUDA node, as in the obstacle segmentation -->
   <arg name="use_cuda_ground_segmentation" default="false"/>
-  <arg name="cuda_scan_ground_segmentation_filter_node_param_path" default="$(var perception_config_dir)/object_recognition/detection/irregular_object_detection/cuda_scan_ground_segmentation_filter.param.yaml"/>
+  <arg
+    name="cuda_scan_ground_segmentation_filter_node_param_path"
+    default="$(var perception_config_dir)/object_recognition/detection/irregular_object_detection/cuda_scan_ground_segmentation_filter.param.yaml"
+  />
 
   <group unless="$(var use_cuda_ground_segmentation)">
     <autoware_node pkg="autoware_pointcloud_preprocessor" exec="crop_box_filter_node" name="crop_box_filter" target="$(var target_container)">
