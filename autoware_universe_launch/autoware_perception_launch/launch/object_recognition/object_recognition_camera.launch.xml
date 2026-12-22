@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <launch>
-  <!-- Camera object recognition: detection, tracking, and prediction under the caller's namespace; BEV camera detector plus optional camera VRU detector publish per-detector outputs that fuse at the multi-channel tracker input -->
+  <!-- Camera object recognition: detection, tracking, and prediction under the caller's namespace; externally published camera-only detections and the optional camera VRU detector fuse at the multi-channel tracker input -->
 
   <arg name="perception_config_pkg" default="autoware_perception_config" description="package that ships the perception config/ tree; overriding it relocates every parameter file"/>
   <let name="perception_config_dir" value="$(find-pkg-share $(var perception_config_pkg))/config"/>
@@ -12,35 +12,29 @@
   <!-- Pipeline junctions -->
   <arg name="use_camera_vru_detector" default="false" description="enable pipeline for camera VRU object detection"/>
   <arg name="camera_vru_detector_rois_ids" default="[0]"/>
-  <arg name="use_camera_bev_detector" default="true" description="enable camera-only BEV object detection"/>
+  <arg name="use_camera_only_detection" default="true" description="track externally published camera-only detections"/>
   <arg name="use_vector_map" default="true" description="use vector map in prediction"/>
   <arg name="tracker_publish_merged_objects" default="false"/>
 
   <!-- External interfaces -->
-  <arg name="input/camera0/image" default="/sensing/camera/camera0/image_rect_color"/>
   <arg name="input/camera0/info" default="/sensing/camera/camera0/camera_info"/>
   <arg name="input/camera0/rois" default="/perception/object_recognition/detection/rois0"/>
-  <arg name="input/camera1/image" default="/sensing/camera/camera1/image_rect_color"/>
   <arg name="input/camera1/info" default="/sensing/camera/camera1/camera_info"/>
   <arg name="input/camera1/rois" default="/perception/object_recognition/detection/rois1"/>
-  <arg name="input/camera2/image" default="/sensing/camera/camera2/image_rect_color"/>
   <arg name="input/camera2/info" default="/sensing/camera/camera2/camera_info"/>
   <arg name="input/camera2/rois" default="/perception/object_recognition/detection/rois2"/>
-  <arg name="input/camera3/image" default="/sensing/camera/camera3/image_rect_color"/>
   <arg name="input/camera3/info" default="/sensing/camera/camera3/camera_info"/>
   <arg name="input/camera3/rois" default="/perception/object_recognition/detection/rois3"/>
-  <arg name="input/camera4/image" default="/sensing/camera/camera4/image_rect_color"/>
   <arg name="input/camera4/info" default="/sensing/camera/camera4/camera_info"/>
   <arg name="input/camera4/rois" default="/perception/object_recognition/detection/rois4"/>
-  <arg name="input/camera5/image" default="/sensing/camera/camera5/image_rect_color"/>
   <arg name="input/camera5/info" default="/sensing/camera/camera5/camera_info"/>
   <arg name="input/camera5/rois" default="/perception/object_recognition/detection/rois5"/>
-  <arg name="input/camera6/image" default="/sensing/camera/camera6/image_rect_color"/>
   <arg name="input/camera6/info" default="/sensing/camera/camera6/camera_info"/>
   <arg name="input/camera6/rois" default="/perception/object_recognition/detection/rois6"/>
-  <arg name="input/camera7/image" default="/sensing/camera/camera7/image_rect_color"/>
   <arg name="input/camera7/info" default="/sensing/camera/camera7/camera_info"/>
   <arg name="input/camera7/rois" default="/perception/object_recognition/detection/rois7"/>
+  <arg name="input/camera_only/objects" default="/perception/object_recognition/detection/camera_only/objects"/>
+  <arg name="input/camera_only/channel" default="camera_streampetr"/>
   <arg name="output/tracker_merged_objects" default="/perception/object_recognition/detection/objects"/>
   <arg name="output/tracked_objects" default="/perception/object_recognition/tracking/objects"/>
   <arg name="output/predicted_objects" default="/perception/object_recognition/objects"/>
@@ -62,31 +56,20 @@
 
   <!-- Internal interfaces -->
   <let name="camera_vru_detector/output/objects" value="$(var detection_ns)/camera_vru/objects"/>
-  <let name="camera_bev_detector/output/objects" value="$(var detection_ns)/camera_only/objects"/>
+
+  <!-- Stop the launch if no detection input is selected -->
+  <let name="detection_input" value="none (set use_camera_only_detection or use_camera_vru_detector to true)"/>
+  <let name="detection_input" value="selected" if="$(var use_camera_only_detection)"/>
+  <let name="detection_input" value="selected" if="$(var use_camera_vru_detector)"/>
+  <arg name="detection_input" default="none" description="internal check, do not set">
+    <choice value="selected"/>
+  </arg>
 
   <!-- Detection module -->
   <group>
     <push-ros-namespace namespace="detection"/>
 
     <!-- Detector -->
-    <group if="$(var use_camera_bev_detector)">
-      <!-- Camera-based bev detectors-->
-      <include file="$(find-pkg-share autoware_perception_launch)/launch/object_recognition/detection/detector/camera_bev_detector.launch.xml">
-        <arg name="input/camera0/image" value="$(var input/camera0/image)"/>
-        <arg name="input/camera0/info" value="$(var input/camera0/info)"/>
-        <arg name="input/camera1/image" value="$(var input/camera1/image)"/>
-        <arg name="input/camera1/info" value="$(var input/camera1/info)"/>
-        <arg name="input/camera2/image" value="$(var input/camera2/image)"/>
-        <arg name="input/camera2/info" value="$(var input/camera2/info)"/>
-        <arg name="input/camera3/image" value="$(var input/camera3/image)"/>
-        <arg name="input/camera3/info" value="$(var input/camera3/info)"/>
-        <arg name="input/camera4/image" value="$(var input/camera4/image)"/>
-        <arg name="input/camera4/info" value="$(var input/camera4/info)"/>
-        <arg name="input/camera5/image" value="$(var input/camera5/image)"/>
-        <arg name="input/camera5/info" value="$(var input/camera5/info)"/>
-        <arg name="output/objects" value="$(var camera_bev_detector/output/objects)"/>
-      </include>
-    </group>
     <group if="$(var use_camera_vru_detector)">
       <!-- Camera VRU detectors-->
       <include file="$(find-pkg-share autoware_perception_launch)/launch/object_recognition/detection/detector/camera_vru_detector.launch.xml">
@@ -117,9 +100,10 @@
   <group>
     <push-ros-namespace namespace="tracking"/>
 
-    <let name="input/detection01/channel" value="camera_streampetr" if="$(var use_camera_bev_detector)"/>
-    <let name="input/detection01/channel" value="none" unless="$(var use_camera_bev_detector)"/>
-    <let name="input/detection01/objects" value="$(var camera_bev_detector/output/objects)"/>
+    <!-- Camera-only detections arrive from an external camera-only detection publisher -->
+    <let name="input/detection01/channel" value="$(var input/camera_only/channel)" if="$(var use_camera_only_detection)"/>
+    <let name="input/detection01/channel" value="none" unless="$(var use_camera_only_detection)"/>
+    <let name="input/detection01/objects" value="$(var input/camera_only/objects)"/>
 
     <let name="input/detection02/channel" value="camera_vru" if="$(var use_camera_vru_detector)"/>
     <let name="input/detection02/channel" value="none" unless="$(var use_camera_vru_detector)"/>

@@ -24,11 +24,31 @@ design/module/                     # Autoware System Designer modules; same subt
 
 ## Launch files
 
-- `object_recognition/object_recognition_<mode>.launch.xml` — one feature launcher per sensor mode (`camera`, `lidar`, `lidar_ptv3`, `lidar_radar`, `camera_lidar_radar`, `camera_lidar_radar_serial`); hosts the detection stage inline together with the tracker and prediction, and pushes their module namespaces. Camera and radar input topics default to their absolute sensing paths (`/sensing/camera/cameraN/...`, `/sensing/radar/detected_objects`), so callers override only what differs. Most modes wire the multi-channel tracker to the detector outputs; `camera_lidar_radar_serial` instead merges the detectors in the detection stage (optionally regenerating detections through detection-by-tracker), tracks the single merged `detected_objects` channel, and joins radar tracked objects at the decorative tracker merger. `camera` runs camera-only detectors (BEV and camera VRU).
+- `object_recognition/object_recognition_<mode>.launch.xml` — one feature launcher per sensor mode (`camera`, `lidar`, `lidar_ptv3`, `lidar_radar`, `camera_lidar_radar`, `camera_lidar_radar_serial`); hosts the detection stage inline together with the tracker and prediction, and pushes their module namespaces. Camera and radar input topics default to their absolute sensing paths (`/sensing/camera/cameraN/...`, `/sensing/radar/detected_objects`), so callers override only what differs. Most modes wire the multi-channel tracker to the detector outputs; `camera_lidar_radar_serial` instead merges the detectors in the detection stage (optionally regenerating detections through detection-by-tracker), tracks the single merged `detected_objects` channel, and joins radar tracked objects at the decorative tracker merger. `camera` tracks externally published camera-only detections and can also run the camera VRU detector.
 - The clustering backend is file selection, not a flag: `lidar` runs rule-based euclidean clustering off the obstacle segmentation cloud, while `lidar_ptv3` and `lidar_radar` cluster the PTv3 semantic-segmentation cloud and drop the pointcloud map filter and the object validator that only the rule-based pipeline uses. Both feed their cluster objects to the tracker on the `lidar_clustering` channel.
 - `object_recognition/detection/{detector,filter}/` — single-purpose launchers wired together by the object-recognition launchers. `merger/camera_lidar_merger.launch.xml` chains the detection-side object mergers for the `camera_lidar_radar_serial` launcher.
 - `obstacle_segmentation/ground_segmentation_<backend>.launch.xml` — ground removal backends (`rule_based`, `rule_based_cuda`, `ml`); backend selection is file selection. `ground_segmentation_{additional_lidars,ransac}.launch.xml` fold extra lidars into the obstacle stream for kits that carry them.
 - `occupancy_grid_map/`, `common/`, `traffic_light_recognition/` — feature launchers included directly by the system components.
+
+## External camera-only detections
+
+`object_recognition_camera.launch.xml` does not start a BEV detector. The vehicle or application starts its own detector, which publishes `autoware_perception_msgs/msg/DetectedObjects`. These arguments connect it to the tracker:
+
+| Argument                    | Default in `camera`                                            | Purpose                                              |
+| --------------------------- | -------------------------------------------------------------- | ---------------------------------------------------- |
+| `use_camera_only_detection` | `true`                                                         | Track the external detections                        |
+| `input/camera_only/objects` | `/perception/object_recognition/detection/camera_only/objects` | Topic of the external detections                     |
+| `input/camera_only/channel` | `camera_streampetr`                                            | Tracker channel from the `input_channels` parameters |
+
+`object_recognition_camera_lidar_radar.launch.xml` has the same arguments, but `use_camera_only_detection` defaults to `false` there. If both `use_camera_only_detection` and `use_camera_vru_detector` are `false`, the `camera` launcher stops with an error because the tracker has no input.
+
+These arguments replace `use_camera_bev_detector`, which started BEVDet. If you used `use_camera_bev_detector:=true` or its default, start the detector separately:
+
+```bash
+ros2 launch autoware_tensorrt_bevdet camera_bev_detector.launch.xml
+```
+
+If you used `use_camera_bev_detector:=false`, set `use_camera_only_detection:=false` instead. The launch system does not report the old argument, so remove it from your launch files. The `camera` launcher no longer has the `input/cameraN/image` arguments. Set them on the detector.
 
 ## Namespace and container addressing
 
