@@ -56,15 +56,9 @@
     >
       <!-- input -->
       <remap from="kinematics" to="/localization/kinematic_state"/>
-      <remap from="steering" to="/vehicle/status/steering_status"/>
       <remap from="trajectory" to="/planning/trajectory"/>
       <remap from="control_cmd" to="$(var output/control_cmd)"/>
       <remap from="trajectory_follower_control_cmd" to="$(var input/control_cmd)"/>
-      <remap from="control_mode_report" to="/vehicle/status/control_mode"/>
-      <remap from="gate_operation_mode" to="/control/vehicle_cmd_gate/operation_mode"/>
-      <!-- output -->
-      <remap from="is_autonomous_available" to="/control/is_autonomous_available"/>
-      <remap from="control_mode_request" to="/control/control_mode_request"/>
       <param from="$(var nearest_search_param_path)"/>
       <param from="$(var operation_mode_transition_manager_param_path)"/>
       <param from="$(var vehicle_param_file)"/>
