@@ -48,7 +48,7 @@ These arguments replace `use_camera_bev_detector`, which started BEVDet. If you 
 ros2 launch autoware_tensorrt_bevdet camera_bev_detector.launch.xml
 ```
 
-If you used `use_camera_bev_detector:=false`, set `use_camera_only_detection:=false` instead. The launch system does not report the old argument, so remove it from your launch files. The `camera` launcher no longer has the `input/cameraN/image` arguments. Set them on the detector.
+If you used `use_camera_bev_detector:=false`, set `use_camera_only_detection:=false` and `use_camera_vru_detector:=true` instead. The old launcher also started without any detection input, but the new one stops. The launch system does not report the old argument, so remove it from your launch files. The `camera` launcher no longer has the `input/cameraN/image` arguments. Set them on the detector.
 
 ## Namespace and container addressing
 
