@@ -22,23 +22,46 @@
     description="per-platform camera set: rois_number, per-camera sync arrays, and input topic params"
   />
   <arg name="sync_param_path" default="$(var perception_config_dir)/object_recognition/detection/image_projection_based_fusion/fusion_common.param.yaml"/>
+  <!-- With the CUDA ground segmentation, crop box and scan ground filter run in one CUDA node, as in the obstacle segmentation -->
+  <arg name="use_cuda_ground_segmentation" default="false"/>
+  <arg
+    name="cuda_scan_ground_segmentation_filter_node_param_path"
+    default="$(var perception_config_dir)/object_recognition/detection/irregular_object_detection/cuda_scan_ground_segmentation_filter.param.yaml"
+  />
 
-  <autoware_node pkg="autoware_pointcloud_preprocessor" exec="crop_box_filter_node" name="crop_box_filter" target="$(var target_container)">
-    <remap from="input" to="$(var input/pointcloud)"/>
-    <remap from="input/concatenation_info" to="$(var input/concatenation_info)"/>
-    <remap from="output" to="cropped_range/pointcloud"/>
-    <param from="$(var crop_box_filter_node_param_path)"/>
-    <param name="input_frame" value="$(var base_frame)"/>
-    <param name="output_frame" value="$(var base_frame)"/>
-    <extra_arg name="use_intra_process_comms" value="$(var use_intra_process)"/>
-  </autoware_node>
+  <group unless="$(var use_cuda_ground_segmentation)">
+    <autoware_node pkg="autoware_pointcloud_preprocessor" exec="crop_box_filter_node" name="crop_box_filter" target="$(var target_container)">
+      <remap from="input" to="$(var input/pointcloud)"/>
+      <remap from="input/concatenation_info" to="$(var input/concatenation_info)"/>
+      <remap from="output" to="cropped_range/pointcloud"/>
+      <param from="$(var crop_box_filter_node_param_path)"/>
+      <param name="input_frame" value="$(var base_frame)"/>
+      <param name="output_frame" value="$(var base_frame)"/>
+      <extra_arg name="use_intra_process_comms" value="$(var use_intra_process)"/>
+    </autoware_node>
 
-  <autoware_node pkg="autoware_ground_segmentation" exec="scan_ground_filter_node" name="ground_filter" target="$(var target_container)">
-    <remap from="input" to="cropped_range/pointcloud"/>
-    <remap from="output" to="obstacle_segmentation/pointcloud"/>
-    <param from="$(var scan_ground_filter_node_param_path)"/>
-    <extra_arg name="use_intra_process_comms" value="$(var use_intra_process)"/>
-  </autoware_node>
+    <autoware_node pkg="autoware_ground_segmentation" exec="scan_ground_filter_node" name="ground_filter" target="$(var target_container)">
+      <remap from="input" to="cropped_range/pointcloud"/>
+      <remap from="output" to="obstacle_segmentation/pointcloud"/>
+      <param from="$(var scan_ground_filter_node_param_path)"/>
+      <extra_arg name="use_intra_process_comms" value="$(var use_intra_process)"/>
+    </autoware_node>
+  </group>
+
+  <group if="$(var use_cuda_ground_segmentation)">
+    <load_composable_node target="$(var target_container)">
+      <composable_node pkg="autoware_ground_segmentation_cuda" plugin="autoware::cuda_ground_segmentation::CudaScanGroundSegmentationFilterNode" name="cuda_ground_filter">
+        <remap from="~/input/pointcloud" to="$(var input/pointcloud)"/>
+        <remap from="~/input/pointcloud/cuda" to="$(var input/pointcloud)/cuda"/>
+        <remap from="~/output/pointcloud" to="obstacle_segmentation/pointcloud"/>
+        <remap from="~/output/pointcloud/cuda" to="obstacle_segmentation/pointcloud/cuda"/>
+        <remap from="~/output/ground_pointcloud" to="obstacle_segmentation/ground_pointcloud"/>
+        <remap from="~/output/ground_pointcloud/cuda" to="obstacle_segmentation/ground_pointcloud/cuda"/>
+        <param from="$(var cuda_scan_ground_segmentation_filter_node_param_path)" allow_substs="true"/>
+        <!-- The node can not set use_intra_process due to type negotiation internal topics -->
+      </composable_node>
+    </load_composable_node>
+  </group>
 
   <!-- Provides ld_preload_value for the fusion node process -->
   <include file="$(find-pkg-share autoware_agnocast_wrapper)/launch/agnocast_env.launch.xml"/>
