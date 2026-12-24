@@ -57,7 +57,6 @@ publishers:
   - name: diagnostics_graph/struct
   - name: diagnostics_graph/status
   - name: diagnostics_graph/unknowns
-  - name: command_mode/availability
   - name: driving_mode/available
   - name: driving_mode/continuable
   - name: driving_mode/request
@@ -141,8 +140,6 @@ connections:
     - publisher.diagnostics_graph/status
   - - aggregator.publisher.unknowns
     - publisher.diagnostics_graph/unknowns
-  - - aggregator.publisher.command_mode_availability
-    - publisher.command_mode/availability
   - - aggregator.publisher.driving_mode_available
     - publisher.driving_mode/available
   - - aggregator.publisher.driving_mode_continuable

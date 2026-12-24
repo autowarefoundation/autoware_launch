@@ -53,8 +53,6 @@ connections:
 
   - - subscriber.vector_map
     - traffic_light_crosswalk_estimator.subscriber.vector_map
-  - - subscriber.route
-    - traffic_light_crosswalk_estimator.subscriber.route
   - - traffic_light_arbiter.publisher.traffic_signals
     - traffic_light_crosswalk_estimator.subscriber.traffic_signals
   - - traffic_light_crosswalk_estimator.publisher.traffic_signals
