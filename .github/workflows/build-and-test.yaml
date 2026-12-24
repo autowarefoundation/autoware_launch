@@ -25,12 +25,16 @@ jobs:
         rosdistro:
           - humble
           - jazzy
+          - lyrical
         include:
           - rosdistro: humble
             container: ros:humble
             build-depends-repos: build_depends.repos
           - rosdistro: jazzy
             container: ros:jazzy
+            build-depends-repos: build_depends.repos
+          - rosdistro: lyrical
+            container: ros:lyrical
             build-depends-repos: build_depends.repos
     steps:
       - name: Check out repository
