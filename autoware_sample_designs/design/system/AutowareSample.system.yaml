@@ -1,4 +1,4 @@
-autoware_system_design_format: 0.3.2
+autoware_system_design_format: 0.5.0
 
 name: AutowareSample.system
 
@@ -35,13 +35,49 @@ parameter_sets:
   # - runtime.parameter_set
   []
 
+compute_units:
+  - name: main_ecu
+    description: Autoware stack of the vehicle.
+    requires: [gpu]
+  - name: simulation_host
+    kind: offboard
+    description: Data sources of the simulation modes, outside the vehicle.
+
+peripherals:
+  - name: lidar_top
+    node: /sensing/lidar/top/lidar
+    parameters: &lidar_network
+      - name: sensor_ip
+        value: address
+      - name: host_ip
+        value: host_address
+  - name: lidar_left
+    node: /sensing/lidar/left/lidar
+    parameters: *lidar_network
+  - name: lidar_right
+    node: /sensing/lidar/right/lidar
+    parameters: *lidar_network
+  - name: imu
+    node: /sensing/imu/tamagawa/socket_can_receiver
+    parameters:
+      - name: interface
+        value: host_interface
+  - name: gnss
+    node: /sensing/gnss/ublox
+  - name: vehicle_controller
+    description: Drive-by-wire controller the vehicle interface commands.
+    node: /vehicle/vehicle_interface
+
+global_parameters:
+  param_files:
+    - $(var config_path)/$(var vehicle_model)/vehicle_info.param.yaml
+  param_values:
+    - name: use_sim_time
+      type: bool
+      value: false
+
 components:
   # Middleware
-  - name: global_parameter_loader
-    entity: GlobalParameterLoader.node
-    path: /ros2_system/global_parameter_loader
-    compute_unit: main_ecu
-    parameter_set: sample_system_global_parameter_loader.parameter_set
   - name: robot_state_publisher
     entity: SampleSystemRobotStatePublisher.node
     path: /ros2_system/robot_state_publisher
@@ -399,8 +435,6 @@ connections:
 
   - - system.publisher.operation_mode/state
     - adapi.subscriber.system/operation_mode/state
-  - - system.publisher.operation_mode/availability
-    - adapi.subscriber.system/operation_mode/availability
   - - system.server.operation_mode/change_operation_mode
     - adapi.client.system/operation_mode/change_operation_mode
   - - system.server.operation_mode/change_autoware_control
@@ -628,6 +662,11 @@ LoggingSimulation:
     node_groups:
       - name: system_monitor_container
   override:
+    global_parameters:
+      param_values:
+        - name: use_sim_time
+          type: bool
+          value: true
     parameter_sets:
       - logging_simulation.parameter_set
     components:
@@ -641,7 +680,7 @@ LoggingSimulation:
         parameter_set: universe_system.parameter_set
       - name: rosbag_replay
         entity: SampleRosbagReplay.node
-        compute_unit: dummy_ecu
+        compute_unit: simulation_host
     connections:
       - - rosbag_replay.publisher.sensing/^
         - sensing.subscriber.^
@@ -649,6 +688,16 @@ LoggingSimulation:
         - sensing.subscriber.velocity_status
       - - rosbag_replay.publisher.vehicle/status/velocity_status
         - control.subscriber.velocity_status
+      - - rosbag_replay.publisher.vehicle/status/steering_status
+        - control.subscriber.steering_status
+      - - rosbag_replay.publisher.vehicle/status/steering_status
+        - planning.subscriber.steering_status
+      - - rosbag_replay.publisher.vehicle/status/steering_status
+        - adapi.subscriber.vehicle/status/steering_status
+      - - rosbag_replay.publisher.vehicle/status/control_mode
+        - control.subscriber.control_mode_report
+      - - rosbag_replay.publisher.vehicle/status/control_mode
+        - system.subscriber.control_mode
     remaps:
       - source: rosbag_replay.publisher.sensing/gnss/ublox/fix_velocity
         topic: /sensing/gnss/ublox/fix_velocity
@@ -664,6 +713,10 @@ LoggingSimulation:
         topic: /sensing/lidar/right/velodyne_packets
       - source: rosbag_replay.publisher.sensing/lidar/top/velodyne_packets
         topic: /sensing/lidar/top/velodyne_packets
+      - source: rosbag_replay.publisher.vehicle/status/control_mode
+        topic: /vehicle/status/control_mode
+      - source: rosbag_replay.publisher.vehicle/status/steering_status
+        topic: /vehicle/status/steering_status
       - source: rosbag_replay.publisher.vehicle/status/velocity_status
         topic: /vehicle/status/velocity_status
 
@@ -672,12 +725,17 @@ E2ESimulation:
     variables:
       - name: map_path
         value: $(env HOME)/autoware_data/maps/nishishinjuku_autoware_map
+    global_parameters:
+      param_values:
+        - name: use_sim_time
+          type: bool
+          value: true
     parameter_sets:
       - e2e_simulation.parameter_set
     components:
       - name: awsim
         entity: SampleAWSIM.node
-        compute_unit: dummy_ecu
+        compute_unit: simulation_host
       - name: sensing
         entity: SampleSensorKitAWSIM.module
         compute_unit: main_ecu
@@ -819,7 +877,7 @@ PlanningSimulation:
     components:
       - name: planning_sim_rviz_plugin
         entity: PlanningSimRvizPlugins.module
-        compute_unit: dummy_ecu
+        compute_unit: main_ecu
       - name: perception
         entity: DummyObjectRecognition.module
         compute_unit: main_ecu
@@ -926,8 +984,6 @@ PlanningSimulation:
       - source: planning_sim_rviz_plugin.publisher.simulation/dummy_perception_publisher/object_info
         topic: /simulation/dummy_perception_publisher/object_info
       # localization (PlanningSimApiLocalization / PoseInitializer)
-      - source: localization.publisher.initialpose3d
-        topic: /initialpose3d
       - source: localization.server.localization/initialize
         topic: /localization/initialize
       - source: localization.publisher.localization/initialization_state

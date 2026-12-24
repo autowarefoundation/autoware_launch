@@ -1,0 +1,14 @@
+autoware_system_design_format: 0.5.0
+
+name: TamagawaImu.device
+
+description: IMU reporting angular velocity and acceleration on CAN.
+
+role: sensor
+
+hardware: imu
+
+interfaces:
+  - name: can0
+    type: can
+    bitrate: 500k

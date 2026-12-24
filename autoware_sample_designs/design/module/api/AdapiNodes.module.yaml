@@ -54,7 +54,6 @@ subscribers:
   - name: planning/route_state
   - name: planning/trajectory
   - name: system/operation_mode/state
-  - name: system/operation_mode/availability
   - name: system/fail_safe/mrm_state
   - name: system/diagnostics_graph/struct
   - name: system/diagnostics_graph/status
@@ -249,8 +248,6 @@ connections:
   # operation mode
   - - subscriber.system/operation_mode/state
     - node/operation_mode.subscriber.operation_mode_state
-  - - subscriber.system/operation_mode/availability
-    - node/operation_mode.subscriber.availability
   - - node/operation_mode.client.change_operation_mode
     - client.system/operation_mode/change_operation_mode
   - - node/operation_mode.client.change_autoware_control
