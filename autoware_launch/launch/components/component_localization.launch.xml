@@ -2,7 +2,11 @@
 <launch>
   <!-- Localization composition root: the product selects the pose/twist sources, flattens them into per-estimator junctions, and includes only the required unit launchers -->
   <arg name="localization_config_pkg" default="autoware_localization_config" description="package that ships the localization config/ tree; overriding it relocates every parameter file"/>
-  <arg name="pose_source" default="ndt" description="A string consisting of ndt, yabloc, eagleye, artag, lidar-marker and gnss joined by underscores no matter the order. e.g. ndt_yabloc. gnss is used only together with ndt, while ndt is lost"/>
+  <arg
+    name="pose_source"
+    default="ndt"
+    description="A string consisting of ndt, yabloc, eagleye, artag, lidar-marker and gnss joined by underscores no matter the order. e.g. ndt_yabloc. gnss is used only together with ndt, while ndt is lost"
+  />
   <arg name="twist_source" default="gyro_odom" description="select twist_estimator. gyro_odom, eagleye"/>
   <arg name="system_run_mode" default="online" description="run mode in system"/>
   <arg name="gnss_enabled" default="true" description="gnss availability for initial position estimation"/>
