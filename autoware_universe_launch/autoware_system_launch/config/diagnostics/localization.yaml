@@ -8,7 +8,11 @@ units:
         list:
           - { type: link, link: /autoware/localization/topic_rate_check/transform }
           - { type: link, link: /autoware/localization/topic_rate_check/pose_twist_fusion }
-          - { type: link, link: /autoware/localization/scan_matching_status }
+          # The second one is published only if the pose_estimator_arbiter uses ndt_gnss_fallback_rule
+          - type: or
+            list:
+              - { type: link, link: /autoware/localization/scan_matching_status }
+              - { type: link, link: /autoware/localization/gnss_fallback_status }
           - { type: link, link: /autoware/localization/accuracy }
           - { type: link, link: /autoware/localization/sensor_fusion_status }
 
@@ -31,6 +35,11 @@ units:
     type: diag
     node: ndt_scan_matcher
     name: scan_matching_status
+
+  - path: /autoware/localization/gnss_fallback_status
+    type: diag
+    node: localization
+    name: ndt_gnss_fallback_rule
 
   - path: /autoware/localization/accuracy
     type: diag
